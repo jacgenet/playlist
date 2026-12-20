@@ -83,7 +83,7 @@ Priority: **P0** = must have for v1 launch, **P1** = should have soon after, **P
 ### 6.1 Admin access
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| A1 | Only invited team members can sign in (me and Malcolm). Public sign-up is disabled; accounts are created by a one-time setup step or an invite from an existing admin. | P0 | TODO |
+| A1 | Only invited team members can sign in (me and Malcolm). Public sign-up is disabled; the first admin is created at startup and only a signed-in admin can create another. | P0 | Built (Dec 2026) |
 | A2 | Sign-in stays active for a reasonable time (for example 7 days) so I'm not logging in every class. | P1 | **[OPEN] Q6** |
 | A3 | Password reset path that doesn't need a developer. | P2 | TODO |
 

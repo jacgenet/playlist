@@ -16,7 +16,13 @@ from auth import (
 router = APIRouter()
 
 @router.post("/register", response_model=AdminResponse)
-async def register_admin(admin_data: AdminCreate, db: Session = Depends(get_db)):
+async def register_admin(
+    admin_data: AdminCreate,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    # Only a signed-in admin can create another admin account.
+    # The first admin is created at startup from ADMIN_EMAIL / ADMIN_PASSWORD.
     # Check if admin already exists
     existing_admin = get_admin_by_email(db, admin_data.email)
     if existing_admin:
