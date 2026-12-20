@@ -193,7 +193,7 @@ We'll go through these together; answers move into the sections above.
 2. **M1: Auto-publish worker.** Import spec from a sample of Malcolm's files, folder connection, worker on Railway, draft-or-publish rule, import status.
 3. **M1b: Design refresh.** Visual direction, mockups, then restyle public pages followed by admin.
 4. **M2: Rider polish.** Readable URLs, link previews, search and filters, Spotify links.
-4. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
+5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
 - **v0.2 (2026-12-20):** Added current focus: design refresh (6.6) and auto-publish worker for Malcolm's folder (6.7). New questions Q11 to Q17. Reordered milestones.
