@@ -44,6 +44,10 @@ A simple, good-looking website where I can turn a playlist export into a public 
 - Uploads weekly or more, usually on a laptop, sometimes the night before or right after class.
 - Wants to add class context: date and time, class type or theme, a short note, and per-song cues (for example "climb", "sprint", "recovery").
 
+### Malcolm: team member
+- The other person on the team. The source playlists live in the iTunes folder on Malcolm's computer.
+- Role in the app still to define (**[OPEN] Q21**).
+
 ### Rider: class attendee
 - Mostly on a phone, often right after class while still at the gym.
 - Remembers the class by day and time, or by a song they liked.
@@ -188,7 +192,8 @@ We'll go through these together; answers move into the sections above.
 | Q13 | ~~Where is Malcolm's folder?~~ **Answered:** an iTunes folder on Malcolm's local machine. So the worker runs on that Mac and pushes to the app. | Decided the worker design (W1a). |
 | Q18 | Is it the macOS Music app or older iTunes? Is "Share iTunes Library XML with other applications" turned on, or do you export playlists by hand (File > Library > Export Playlist)? | Which file the agent watches. |
 | Q19 | How do we tell class playlists apart from the rest of the library: a playlist folder, a naming pattern (like "2026-12-16 Tue 6pm"), or something else? | Which playlists get published. |
-| Q20 | Is Malcolm's machine the iMac we already use for this project, or a different computer? Is it usually on? | Where to install the agent; offline handling. |
+| Q20 | ~~Who is Malcolm?~~ **Answered:** the other person on the team; the agent runs on Malcolm's own computer. Is that computer usually on, and is Malcolm comfortable installing a small background app? | Install and offline handling. |
+| Q21 | What is Malcolm's role: do they build the playlists, manage the music library, or help run the site? Should Malcolm also have an admin login? | Personas and access (A1 assumes one admin). |
 | Q14 | How often do new files arrive, and how fast should they appear (minutes, or same day is fine)? | Polling interval and cost. |
 | Q15 | How do we know which class a file is for? Is the date or time in the file name, inside the XML, or in a folder name? | Matching files to classes. |
 | Q16 | Should auto-imported playlists go live immediately, or wait as drafts until you approve them? | Publish rule. |
@@ -202,6 +207,6 @@ We'll go through these together; answers move into the sections above.
 5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
-- **v0.3 (2026-12-20):** Malcolm's folder is a local iTunes folder, so the worker becomes a small Mac agent that pushes to the app (W1a to W1c, W7). New questions Q18 to Q20.
+- **v0.3 (2026-12-20):** Added Malcolm (team member) to personas. Malcolm's folder is a local iTunes folder, so the worker becomes a small Mac agent that pushes to the app (W1a to W1c, W7). New questions Q18 to Q21.
 - **v0.2 (2026-12-20):** Added current focus: design refresh (6.6) and auto-publish worker for Malcolm's folder (6.7). New questions Q11 to Q17. Reordered milestones.
 - **v0.1 (2026-12-20):** First draft. Merged the two earlier PRDs, added current build status from the repo, open questions.
