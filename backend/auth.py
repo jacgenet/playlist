@@ -14,7 +14,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Security configuration
-SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-in-production")
+# Accept either name: the code used SECRET_KEY, while the Railway docs use JWT_SECRET_KEY.
+SECRET_KEY = os.getenv("SECRET_KEY") or os.getenv("JWT_SECRET_KEY")
+if not SECRET_KEY:
+    SECRET_KEY = "your-secret-key-change-in-production"
+    print("WARNING: SECRET_KEY / JWT_SECRET_KEY is not set; using an insecure default key")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
