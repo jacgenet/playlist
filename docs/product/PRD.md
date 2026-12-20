@@ -1,11 +1,18 @@
 # Spin Playlist App: Product Requirements Document
 
-**Status:** Draft v0.1 · **Owner:** Jacquie · **Last updated:** 2026-12-20
+**Status:** Draft v0.2 · **Owner:** Jacquie · **Last updated:** 2026-12-20
 
 > This is a living document. Items marked **[OPEN]** are questions still to decide; see section 10.
 > Items marked **[BUILT]**, **[PARTIAL]** or **[TODO]** show where the current code stands.
 
 ---
+
+## 0. Current focus
+
+Two priorities lead the next round of work. Everything else in this PRD supports or follows them.
+
+1. **Design refresh** (section 6.6): update the look and feel of the public site and admin screens.
+2. **Auto-publish from Malcolm's folder** (section 6.7): a background worker picks up new XML files from Malcolm's folder and publishes them in the app without manual uploading.
 
 ## 1. Problem
 
@@ -113,6 +120,28 @@ Priority: **P0** = must have for v1 launch, **P1** = should have soon after, **P
 | R5 | Optional "save whole playlist to Spotify / Apple Music" link. | P2 | **[OPEN] Q4** |
 | R6 | About section: who I am, where and when I teach. | P1 | **[OPEN] Q5** |
 
+### 6.6 Design refresh (priority)
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| D1 | A visual direction for the site: name, logo or wordmark, colors, type, photo style. | P0 | **[OPEN] Q11** |
+| D2 | Redesigned public pages: home / playlist list and single playlist page, mobile first. | P0 | **[OPEN] Q12** |
+| D3 | Redesigned admin screens (dashboard, editor, calendar) to match, with less clutter. | P1 | **[OPEN] Q12** |
+| D4 | Design reference: 2 to 3 sites or apps you like the look of. | P0 | **[OPEN] Q11** |
+| D5 | Mockups reviewed and approved before code changes. | P0 | TODO |
+
+### 6.7 Auto-publish worker (priority)
+Goal: when a new playlist XML file lands in Malcolm's folder, it shows up in the app without me uploading it.
+
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| W1 | Watch Malcolm's folder for new or changed XML files. | P0 | **[OPEN] Q13** |
+| W2 | Import each new file using the same parser as manual upload (section 6.2). | P0 | TODO |
+| W3 | Don't import the same file twice; a changed file updates its existing playlist without losing my edits. | P0 | TODO |
+| W4 | Match each file to a class date and time (from the file name, the XML, or the folder structure). | P0 | **[OPEN] Q15** |
+| W5 | Publish rule: publish straight away, or save as a draft for me to review first. | P0 | **[OPEN] Q16** |
+| W6 | Tell me what happened: success or failure, with errors (email, or a status list in the admin). | P1 | **[OPEN] Q17** |
+| W7 | Runs on Railway as a scheduled job or background worker, with credentials for the folder stored as secrets. | P0 | TODO |
+
 ## 7. Non-functional requirements
 - **Mobile performance:** public playlist page loads in under 2 seconds on 4G.
 - **Security:** admin endpoints require login; no debug or setup endpoints exposed in production; secrets only in environment variables.
@@ -151,11 +180,21 @@ We'll go through these together; answers move into the sections above.
 | Q9 | Do you want view counts or analytics, and is privacy-friendly analytics OK? | Metrics and tooling. |
 | Q10 | Do you want per-song cues (climb, sprint, BPM targets) visible to riders, or private to you? | Whether cues are public or admin-only. |
 
+| Q11 | For the design refresh: what feels wrong today, and are there 2 to 3 sites or apps whose look you like? | Sets the visual direction. |
+| Q12 | Which screens matter most for the redesign: the public pages riders see, the admin screens, or both? | Order of design work. |
+| Q13 | Who is Malcolm, and where is his folder: Dropbox, Google Drive, iCloud, OneDrive, or a folder on a Mac? | Decides how the worker connects (an API we can reach from Railway, or something running on a Mac). |
+| Q14 | How often do new files arrive, and how fast should they appear (minutes, or same day is fine)? | Polling interval and cost. |
+| Q15 | How do we know which class a file is for? Is the date or time in the file name, inside the XML, or in a folder name? | Matching files to classes. |
+| Q16 | Should auto-imported playlists go live immediately, or wait as drafts until you approve them? | Publish rule. |
+| Q17 | How do you want to hear about imports and errors? | Notifications. |
+
 ## 11. Milestones (proposed)
 1. **M0: Make it safe.** Close open registration, fix public homepage listing. *(small)*
-2. **M1: Import you can trust.** Sample-file based import spec, choose playlist from library, preview before save.
-3. **M2: Rider polish.** Readable URLs, link previews, search and filters, Spotify links.
+2. **M1: Auto-publish worker.** Import spec from a sample of Malcolm's files, folder connection, worker on Railway, draft-or-publish rule, import status.
+3. **M1b: Design refresh.** Visual direction, mockups, then restyle public pages followed by admin.
+4. **M2: Rider polish.** Readable URLs, link previews, search and filters, Spotify links.
 4. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
+- **v0.2 (2026-12-20):** Added current focus: design refresh (6.6) and auto-publish worker for Malcolm's folder (6.7). New questions Q11 to Q17. Reordered milestones.
 - **v0.1 (2026-12-20):** First draft. Merged the two earlier PRDs, added current build status from the repo, open questions.
