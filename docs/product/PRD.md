@@ -1,6 +1,6 @@
 # Spin Playlist App: Product Requirements Document
 
-**Status:** Draft v0.2 · **Owner:** Jacquie · **Last updated:** 2026-12-20
+**Status:** Draft v0.3 · **Owner:** Jacquie · **Last updated:** 2026-12-20
 
 > This is a living document. Items marked **[OPEN]** are questions still to decide; see section 10.
 > Items marked **[BUILT]**, **[PARTIAL]** or **[TODO]** show where the current code stands.
@@ -134,13 +134,16 @@ Goal: when a new playlist XML file lands in Malcolm's folder, it shows up in the
 
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| W1 | Watch Malcolm's folder for new or changed XML files. | P0 | **[OPEN] Q13** |
+| W1 | Watch the iTunes folder on Malcolm's Mac for new or changed playlist XML (the library XML the Music app can share, or exported playlist files). | P0 | **[OPEN] Q18** |
+| W1a | Because the folder is on a local Mac, a small agent runs on that Mac (started automatically at login) and sends changes to the app's API on Railway. The Railway server can't reach the Mac directly. | P0 | TODO |
+| W1b | The agent signs in with its own API token (not my admin password), which I can revoke from the admin. | P0 | TODO |
+| W1c | Only selected playlists are published, for example those in a "Spin Classes" folder in the Music app, not my whole library. | P0 | **[OPEN] Q19** |
 | W2 | Import each new file using the same parser as manual upload (section 6.2). | P0 | TODO |
 | W3 | Don't import the same file twice; a changed file updates its existing playlist without losing my edits. | P0 | TODO |
 | W4 | Match each file to a class date and time (from the file name, the XML, or the folder structure). | P0 | **[OPEN] Q15** |
 | W5 | Publish rule: publish straight away, or save as a draft for me to review first. | P0 | **[OPEN] Q16** |
 | W6 | Tell me what happened: success or failure, with errors (email, or a status list in the admin). | P1 | **[OPEN] Q17** |
-| W7 | Runs on Railway as a scheduled job or background worker, with credentials for the folder stored as secrets. | P0 | TODO |
+| W7 | If the Mac is asleep or offline, changes sync the next time it's on; nothing is lost. | P1 | TODO |
 
 ## 7. Non-functional requirements
 - **Mobile performance:** public playlist page loads in under 2 seconds on 4G.
@@ -182,7 +185,10 @@ We'll go through these together; answers move into the sections above.
 
 | Q11 | For the design refresh: what feels wrong today, and are there 2 to 3 sites or apps whose look you like? | Sets the visual direction. |
 | Q12 | Which screens matter most for the redesign: the public pages riders see, the admin screens, or both? | Order of design work. |
-| Q13 | Who is Malcolm, and where is his folder: Dropbox, Google Drive, iCloud, OneDrive, or a folder on a Mac? | Decides how the worker connects (an API we can reach from Railway, or something running on a Mac). |
+| Q13 | ~~Where is Malcolm's folder?~~ **Answered:** an iTunes folder on Malcolm's local machine. So the worker runs on that Mac and pushes to the app. | Decided the worker design (W1a). |
+| Q18 | Is it the macOS Music app or older iTunes? Is "Share iTunes Library XML with other applications" turned on, or do you export playlists by hand (File > Library > Export Playlist)? | Which file the agent watches. |
+| Q19 | How do we tell class playlists apart from the rest of the library: a playlist folder, a naming pattern (like "2026-12-16 Tue 6pm"), or something else? | Which playlists get published. |
+| Q20 | Is Malcolm's machine the iMac we already use for this project, or a different computer? Is it usually on? | Where to install the agent; offline handling. |
 | Q14 | How often do new files arrive, and how fast should they appear (minutes, or same day is fine)? | Polling interval and cost. |
 | Q15 | How do we know which class a file is for? Is the date or time in the file name, inside the XML, or in a folder name? | Matching files to classes. |
 | Q16 | Should auto-imported playlists go live immediately, or wait as drafts until you approve them? | Publish rule. |
@@ -196,5 +202,6 @@ We'll go through these together; answers move into the sections above.
 5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
+- **v0.3 (2026-12-20):** Malcolm's folder is a local iTunes folder, so the worker becomes a small Mac agent that pushes to the app (W1a to W1c, W7). New questions Q18 to Q20.
 - **v0.2 (2026-12-20):** Added current focus: design refresh (6.6) and auto-publish worker for Malcolm's folder (6.7). New questions Q11 to Q17. Reordered milestones.
 - **v0.1 (2026-12-20):** First draft. Merged the two earlier PRDs, added current build status from the repo, open questions.
