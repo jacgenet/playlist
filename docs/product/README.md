@@ -4,10 +4,11 @@ Living product documents for the Spin Playlist app. Edit them freely; each one h
 
 | Doc | Status | What it's for |
 |-----|--------|---------------|
-| [PRD.md](PRD.md) | Draft v0.1 | What we're building, for whom, and why. The source of truth for scope. |
+| [PRD.md](PRD.md) | Draft v0.3 | What we're building, for whom, and why. The source of truth for scope. |
 | user-stories.md | Not started | Stories with acceptance criteria, grouped by epic. Built from PRD section 6. |
 | user-flows.md | Not started | Step-by-step flows (import, edit, publish, attendee view) and wireframe sketches. |
 | xml-import-spec.md | Not started | The exact XML format(s) we accept and how each field maps to the app. Needs a sample file. |
+| [design-inspiration.md](design-inspiration.md) | Research, Dec 2026 | Sites to borrow from for the public playlist page, and design tools/skills for the refresh. |
 | decisions.md | Not started | A short log of product decisions and why we made them. |
 
 ## Design process
