@@ -45,7 +45,8 @@ A simple, good-looking website where I can turn a playlist export into a public 
 - Wants to add class context: date and time, class type or theme, a short note, and per-song cues (for example "climb", "sprint", "recovery").
 
 ### Malcolm: team member
-- The other person on the team. The source playlists live in the iTunes folder on Malcolm's computer.
+- The other person on the team. The source playlists live in the iTunes folder on Malcolm's computer, which is probably a Windows PC (to confirm).
+- Has his own admin login. Sets up and looks after the connection between the iTunes folder and the app (installs the sync agent, checks sync status).
 - Role in the app still to define (**[OPEN] Q21**).
 
 ### Rider: class attendee
@@ -82,7 +83,7 @@ Priority: **P0** = must have for v1 launch, **P1** = should have soon after, **P
 ### 6.1 Admin access
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| A1 | Only I can sign in as admin. Public sign-up is disabled; the first admin is created by a one-time setup step. | P0 | TODO |
+| A1 | Only invited team members can sign in (me and Malcolm). Public sign-up is disabled; accounts are created by a one-time setup step or an invite from an existing admin. | P0 | TODO |
 | A2 | Sign-in stays active for a reasonable time (for example 7 days) so I'm not logging in every class. | P1 | **[OPEN] Q6** |
 | A3 | Password reset path that doesn't need a developer. | P2 | TODO |
 
@@ -138,16 +139,16 @@ Goal: when a new playlist XML file lands in Malcolm's folder, it shows up in the
 
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| W1 | Watch the iTunes folder on Malcolm's Mac for new or changed playlist XML (the library XML the Music app can share, or exported playlist files). | P0 | **[OPEN] Q18** |
-| W1a | Because the folder is on a local Mac, a small agent runs on that Mac (started automatically at login) and sends changes to the app's API on Railway. The Railway server can't reach the Mac directly. | P0 | TODO |
-| W1b | The agent signs in with its own API token (not my admin password), which I can revoke from the admin. | P0 | TODO |
+| W1 | Watch the iTunes folder on Malcolm's PC for new or changed playlist XML (the `iTunes Library.xml` that iTunes for Windows can share, or exported playlist files). | P0 | **[OPEN] Q18** |
+| W1a | Because the folder is on Malcolm's own computer, a small sync agent runs there (Windows first, started automatically at login) and sends changes to the app's API on Railway. The Railway server can't reach the PC directly. | P0 | TODO |
+| W1b | The agent signs in with its own API token (not anyone's password). Malcolm creates the token from an admin "Folder connection" page, which also shows last sync time and recent imports; any admin can revoke it. | P0 | TODO |
 | W1c | Only selected playlists are published, for example those in a "Spin Classes" folder in the Music app, not my whole library. | P0 | **[OPEN] Q19** |
 | W2 | Import each new file using the same parser as manual upload (section 6.2). | P0 | TODO |
 | W3 | Don't import the same file twice; a changed file updates its existing playlist without losing my edits. | P0 | TODO |
 | W4 | Match each file to a class date and time (from the file name, the XML, or the folder structure). | P0 | **[OPEN] Q15** |
 | W5 | Publish rule: publish straight away, or save as a draft for me to review first. | P0 | **[OPEN] Q16** |
 | W6 | Tell me what happened: success or failure, with errors (email, or a status list in the admin). | P1 | **[OPEN] Q17** |
-| W7 | If the Mac is asleep or offline, changes sync the next time it's on; nothing is lost. | P1 | TODO |
+| W7 | If the PC is asleep or offline, changes sync the next time it's on; nothing is lost. | P1 | TODO |
 
 ## 7. Non-functional requirements
 - **Mobile performance:** public playlist page loads in under 2 seconds on 4G.
@@ -189,11 +190,11 @@ We'll go through these together; answers move into the sections above.
 
 | Q11 | For the design refresh: what feels wrong today, and are there 2 to 3 sites or apps whose look you like? | Sets the visual direction. |
 | Q12 | Which screens matter most for the redesign: the public pages riders see, the admin screens, or both? | Order of design work. |
-| Q13 | ~~Where is Malcolm's folder?~~ **Answered:** an iTunes folder on Malcolm's local machine. So the worker runs on that Mac and pushes to the app. | Decided the worker design (W1a). |
-| Q18 | Is it the macOS Music app or older iTunes? Is "Share iTunes Library XML with other applications" turned on, or do you export playlists by hand (File > Library > Export Playlist)? | Which file the agent watches. |
+| Q13 | ~~Where is Malcolm's folder?~~ **Answered:** an iTunes folder on Malcolm's local machine. So the worker runs on that computer and pushes to the app. | Decided the worker design (W1a). |
+| Q18 | On Malcolm's PC, is "Share iTunes Library XML with other applications" turned on in iTunes (Edit > Preferences > Advanced), or does he export playlists by hand (File > Library > Export Playlist)? | Which file the agent watches. |
 | Q19 | How do we tell class playlists apart from the rest of the library: a playlist folder, a naming pattern (like "2026-12-16 Tue 6pm"), or something else? | Which playlists get published. |
 | Q20 | ~~Who is Malcolm?~~ **Answered:** the other person on the team; the agent runs on Malcolm's own computer. Is that computer usually on, and is Malcolm comfortable installing a small background app? | Install and offline handling. |
-| Q21 | What is Malcolm's role: do they build the playlists, manage the music library, or help run the site? Should Malcolm also have an admin login? | Personas and access (A1 assumes one admin). |
+| Q21 | ~~Malcolm's role?~~ **Answered:** Malcolm gets an admin login and sets up the folder connection. Still to confirm: is his computer a Windows PC, and which Windows version? | A1, W1a. |
 | Q14 | How often do new files arrive, and how fast should they appear (minutes, or same day is fine)? | Polling interval and cost. |
 | Q15 | How do we know which class a file is for? Is the date or time in the file name, inside the XML, or in a folder name? | Matching files to classes. |
 | Q16 | Should auto-imported playlists go live immediately, or wait as drafts until you approve them? | Publish rule. |
@@ -201,12 +202,12 @@ We'll go through these together; answers move into the sections above.
 
 ## 11. Milestones (proposed)
 1. **M0: Make it safe.** Close open registration, fix public homepage listing. *(small)*
-2. **M1: Auto-publish worker.** Import spec from a sample of Malcolm's files, folder connection, worker on Railway, draft-or-publish rule, import status.
+2. **M1: Auto-publish worker.** Import spec from a sample of Malcolm's files, folder connection, sync agent on Malcolm's PC, draft-or-publish rule, import status.
 3. **M1b: Design refresh.** Visual direction, mockups, then restyle public pages followed by admin.
 4. **M2: Rider polish.** Readable URLs, link previews, search and filters, Spotify links.
 5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
-- **v0.3 (2026-12-20):** Added Malcolm (team member) to personas. Malcolm's folder is a local iTunes folder, so the worker becomes a small Mac agent that pushes to the app (W1a to W1c, W7). New questions Q18 to Q21.
+- **v0.3 (2026-12-20):** Added Malcolm (team member, admin, owns the folder connection) to personas; two admin accounts. Malcolm's folder is a local iTunes folder, so the worker becomes a small sync agent on Malcolm's computer (likely Windows) that pushes to the app (W1a to W1c, W7). New questions Q18 to Q21.
 - **v0.2 (2026-12-20):** Added current focus: design refresh (6.6) and auto-publish worker for Malcolm's folder (6.7). New questions Q11 to Q17. Reordered milestones.
 - **v0.1 (2026-12-20):** First draft. Merged the two earlier PRDs, added current build status from the repo, open questions.
