@@ -8,6 +8,7 @@ import Calendar from './components/Calendar';
 import PlaylistEditor from './components/PlaylistEditor';
 import PublicPlaylist from './components/PublicPlaylist';
 import Layout from './components/Layout';
+import FolderSync from './components/FolderSync';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -52,6 +53,13 @@ function App() {
               <ProtectedRoute>
                 <Layout>
                   <PlaylistEditor />
+                </Layout>
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/folder-sync" element={
+              <ProtectedRoute>
+                <Layout>
+                  <FolderSync />
                 </Layout>
               </ProtectedRoute>
             } />

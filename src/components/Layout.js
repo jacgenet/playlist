@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Calendar, Music, LogOut, Home } from 'lucide-react';
+import { Calendar, Music, LogOut, Home, FolderSync } from 'lucide-react';
 
 function Layout({ children }) {
   const { user, logout } = useAuth();
@@ -16,6 +16,7 @@ function Layout({ children }) {
   const navigation = [
     { name: 'Dashboard', href: '/', icon: Home },
     { name: 'Calendar', href: '/calendar', icon: Calendar },
+    { name: 'Folder sync', href: '/admin/folder-sync', icon: FolderSync },
   ];
 
   return (
