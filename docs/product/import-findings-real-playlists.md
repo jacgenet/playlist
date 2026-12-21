@@ -26,6 +26,7 @@ _2026-12-20. Based on four sample exports from Malcolm's iTunes library (shared 
 ## What the data doesn't have
 
 - **Sections** (warm-up, climb, sprint). Malcolm would add these in the app, or we leave them out.
+  - Class structure we can infer instead (confirmed 2026-12-21): in a regular 60-minute class, songs 1-2 are the warm-up, songs 3-12 are the main ride, and the remaining ~7 are backup songs in case a track won't play or Malcolm changes his mind. Backups may not have been played, so start times and class length count only songs 1-12. The round-5 design shows this.
 - **Links** to any service. Every link has to be looked up or pasted in.
 - **Class time of day** and length of the class itself. The playlists run 85 to 87 minutes, longer than a typical class, so Malcolm may fade songs early or bring spares. To confirm.
 

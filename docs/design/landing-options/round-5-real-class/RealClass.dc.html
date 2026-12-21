@@ -32,7 +32,7 @@ a{color:#16161A;text-decoration:none}a:hover{color:#2340E8}
 <section style="padding: 22px 0 16px">
 <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 5px 12px; border-radius: 99px; background: #2340E8; color: #FFFFFF; font-size: 12px; font-weight: 700">EQUINOX</span><span style="padding: 5px 12px; border-radius: 99px; border: 1px solid rgba(35, 64, 232, 0.35); font-size: 12px; font-weight: 600">Sun Sep 15, 2024</span></div>
 <h1 style="margin: 12px 0 6px; font-weight: 800; font-size: 38px; line-height: 1; letter-spacing: -1px">Sunday Ride, Sep 15</h1>
-<p style="margin: 0 0 16px; font-size: 15px; color: #4A4A55">{{ count }} songs · {{ total }} · with Malcolm</p>
+<p style="margin: 0 0 16px; font-size: 15px; color: #4A4A55">{{ count }} songs · {{ total }} · plus 7 backups</p>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 24px; background: #2340E8; color: #FFFFFF; font-weight: 700; font-size: 15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add playlist to {{ svc }}</a>
 <a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 24px; border: 2px solid rgba(35, 64, 232, 0.35); color: #1A33C2; font-weight: 700; font-size: 15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8"></path><path d="M12 3v13"></path><path d="M7 8l5-5 5 5"></path></svg>Share</a>
@@ -48,6 +48,7 @@ a{color:#16161A;text-decoration:none}a:hover{color:#2340E8}
 
 <ol style="list-style: none; margin: 0; padding: 0; background: rgba(35, 64, 232, 0.08); border: 2px solid rgba(35, 64, 232, 0.35); border-radius: 18px; overflow: hidden">
 <sc-for list="{{ tracks }}" as="t" hint-placeholder-count="8">
+<sc-if value="{{ t.showHead }}" hint-placeholder-val="{{ false }}"><li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px 8px; border-top: 1px solid rgba(35, 64, 232, 0.16); background: rgba(35, 64, 232, 0.05)"><b style="font-size: 13px; letter-spacing: 1.5px; color: #1A33C2; text-transform: uppercase">{{ t.head }}</b><span style="font-size: 13px; color: #4A4A55">{{ t.headNote }}</span></li></sc-if>
 <li style="padding: 12px 14px; border-bottom: 1px solid rgba(35, 64, 232, 0.16)">
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="width: 26px; font-weight: 800; font-size: 20px; color: #2340E8; flex: none">{{ t.n }}</span>
@@ -74,7 +75,7 @@ a{color:#16161A;text-decoration:none}a:hover{color:#2340E8}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2210}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2600}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -112,7 +113,8 @@ class Component extends DCLogic {
     let t = 0;
     const all = T.map((r, i) => {
       const [title, mix, artist, bpm, dur, explicit, avail] = r;
-      const start = t; t += dur;
+      const backup = i >= 12;
+      const start = t; if (!backup) t += dur;
       const streams = avail.split('').filter((k) => k !== 'D');
       let label, solid, aria;
       if (avail.includes(KEY[svc])) { label = svc; solid = true; }
@@ -121,8 +123,11 @@ class Component extends DCLogic {
       else { label = 'Search'; solid = false; }
       aria = label === 'Search' ? 'Search for ' + title : (label === 'DJ store' ? 'Buy ' + title + ' from a DJ store' : 'Play ' + title + ' in ' + label);
       return {
+        showHead: i === 0 || i === 2 || i === 12,
+        head: i < 2 ? 'Warm-up' : (i < 12 ? 'The ride' : 'Backup songs'),
+        headNote: i < 2 ? 'Songs 1 to 2' : (i < 12 ? 'Songs 3 to 12' : 'Ready in case a song won’t play or gets swapped. These may not have been played.'),
         n: i + 1, title, mix, hasMix: !!mix, artist, bpm, explicit,
-        at: 'at ' + mmss(start), len: mmss(dur),
+        at: backup ? 'backup' : 'at ' + mmss(start), len: mmss(dur),
         art: ART[i % ART.length],
         services: avail.split('').map((k) => ({
           name: k === 'D' ? 'DJ store · paid' : NAMES[k],
@@ -138,11 +143,11 @@ class Component extends DCLogic {
     });
     const showAll = this.state.showAll;
     return {
-      tracks: showAll ? all : all.slice(0, 10),
-      moreLabel: showAll ? 'Show fewer songs' : 'Show all ' + all.length + ' songs',
+      tracks: showAll ? all : all.slice(0, 12),
+      moreLabel: showAll ? 'Hide backup songs' : 'Show ' + (all.length - 12) + ' backup songs',
       toggleMore: () => this.setState({ showAll: !showAll }),
       total: Math.round(t / 60) + ' min',
-      count: all.length,
+      count: 12,
       svc,
       svcs: ['Apple Music', 'Spotify', 'YouTube'].map((name) => ({
         name,

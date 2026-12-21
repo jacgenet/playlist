@@ -54,7 +54,7 @@ a{color:#16161A;text-decoration:none}a:hover{color:#2340E8}
 <div style="min-width: 0">
 <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 5px 12px; border-radius: 99px; background: #2340E8; color: #FFFFFF; font-size: 12px; font-weight: 700">EQUINOX</span><span style="padding: 5px 12px; border-radius: 99px; border: 1px solid rgba(35, 64, 232, 0.35); font-size: 12px; font-weight: 600">Sun Sep 15, 2024 · with Malcolm</span></div>
 <h2 style="margin: 14px 0 6px; font-weight: 800; font-size: 40px; line-height: 1">Sunday Ride, Sep 15</h2>
-<p style="margin: 0; font-size: 16px; color: #4A4A55">{{ count }} songs · {{ total }} · 122 to 176 BPM</p>
+<p style="margin: 0; font-size: 16px; color: #4A4A55">{{ count }} songs · {{ total }} · 122 to 176 BPM · plus 7 backups</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 24px; background: #2340E8; color: #FFFFFF; font-weight: 700; font-size: 15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add playlist to {{ svc }}</a>
@@ -67,6 +67,7 @@ a{color:#16161A;text-decoration:none}a:hover{color:#2340E8}
 <span>#</span><span>SONG AND ARTIST</span><span>STARTS</span><span>BPM</span><span>WHERE TO FIND IT</span><span></span><span style="text-align: right">LENGTH</span>
 </div>
 <sc-for list="{{ tracks }}" as="t" hint-placeholder-count="8">
+<sc-if value="{{ t.showHead }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 14px 28px 8px; border-top: 1px solid rgba(35, 64, 232, 0.16); background: rgba(35, 64, 232, 0.05)"><b style="font-size: 13px; letter-spacing: 1.5px; color: #1A33C2; text-transform: uppercase">{{ t.head }}</b><span style="font-size: 13px; color: #4A4A55">{{ t.headNote }}</span></div></sc-if>
 <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 70px 50px 300px 140px 52px; gap: 16px; align-items: center; padding: 10px 28px; border-top: 1px solid rgba(35, 64, 232, 0.16); font-size: 15px">
 <span style="font-weight: 800; font-size: 22px; color: #2340E8">{{ t.n }}</span>
 <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span style="width: 44px; height: 44px; border-radius: 8px; background: {{ t.art }}; flex: none"></span><span style="min-width: 0"><b style="display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.title }}<sc-if value="{{ t.explicit }}" hint-placeholder-val="{{ false }}"><span title="Explicit" aria-label="Explicit" style="margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #55555E; color: #FFFFFF; font-size: 10px; font-weight: 700; vertical-align: 2px">E</span></sc-if></b><sc-if value="{{ t.hasMix }}" hint-placeholder-val="{{ true }}"><span style="display: block; margin-top: 2px"><span style="padding: 1px 8px; border-radius: 6px; background: rgba(22, 22, 26, 0.06); color: #3A3A44; font-size: 12px; font-weight: 600">{{ t.mix }}</span></span></sc-if><span style="display: block; color: #55555E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.artist }}</span></span></span>
@@ -92,7 +93,7 @@ a{color:#16161A;text-decoration:none}a:hover{color:#2340E8}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1700}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1960}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -130,7 +131,8 @@ class Component extends DCLogic {
     let t = 0;
     const all = T.map((r, i) => {
       const [title, mix, artist, bpm, dur, explicit, avail] = r;
-      const start = t; t += dur;
+      const backup = i >= 12;
+      const start = t; if (!backup) t += dur;
       const streams = avail.split('').filter((k) => k !== 'D');
       let label, solid, aria;
       if (avail.includes(KEY[svc])) { label = svc; solid = true; }
@@ -139,8 +141,11 @@ class Component extends DCLogic {
       else { label = 'Search'; solid = false; }
       aria = label === 'Search' ? 'Search for ' + title : (label === 'DJ store' ? 'Buy ' + title + ' from a DJ store' : 'Play ' + title + ' in ' + label);
       return {
+        showHead: i === 0 || i === 2 || i === 12,
+        head: i < 2 ? 'Warm-up' : (i < 12 ? 'The ride' : 'Backup songs'),
+        headNote: i < 2 ? 'Songs 1 to 2' : (i < 12 ? 'Songs 3 to 12' : 'Ready in case a song won’t play or gets swapped. These may not have been played.'),
         n: i + 1, title, mix, hasMix: !!mix, artist, bpm, explicit,
-        at: 'at ' + mmss(start), len: mmss(dur),
+        at: backup ? 'backup' : 'at ' + mmss(start), len: mmss(dur),
         art: ART[i % ART.length],
         services: avail.split('').map((k) => ({
           name: k === 'D' ? 'DJ store · paid' : NAMES[k],
@@ -156,11 +161,11 @@ class Component extends DCLogic {
     });
     const showAll = this.state.showAll;
     return {
-      tracks: showAll ? all : all.slice(0, 10),
-      moreLabel: showAll ? 'Show fewer songs' : 'Show all ' + all.length + ' songs',
+      tracks: showAll ? all : all.slice(0, 12),
+      moreLabel: showAll ? 'Hide backup songs' : 'Show ' + (all.length - 12) + ' backup songs',
       toggleMore: () => this.setState({ showAll: !showAll }),
       total: Math.round(t / 60) + ' min',
-      count: all.length,
+      count: 12,
       svc,
       svcs: ['Apple Music', 'Spotify', 'YouTube'].map((name) => ({
         name,
