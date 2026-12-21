@@ -14,8 +14,7 @@ def client():
     async def no_lookup(*args, **kwargs):
         return None
 
-    sync.search_itunes = no_lookup
-    sync.search_youtube = no_lookup
+    sync.find_itunes_match = no_lookup
     with TestClient(main.app) as c:
         yield c
 
@@ -129,3 +128,16 @@ def test_revoked_token_stops_working(client, admin_headers):
     assert client.get("/api/sync/agent/ping", headers=h).status_code == 401
     listed = {t["id"]: t for t in client.get("/api/sync/tokens", headers=admin_headers).json()}
     assert listed[r["id"]]["revoked_at"] and "token" not in listed[r["id"]]
+
+
+def test_text_export_and_xml_export_of_same_playlist(client, admin_headers, agent_headers):
+    from tests.sample_library import text_export
+    txt = text_export([("Titanium", "David Guetta", 245), ("Levels", "Avicii", 200)])
+    r = upload(client, agent_headers, gzip.compress(txt), name="2027-02-01 Mon 6pm Hills.txt.gz")
+    res = r.json()["playlists"][0]
+    assert res["action"] == "created" and res["tracks"] == 2 and res["class_date_found"]
+    pid = res["playlist_id"]
+    # The same playlist exported as XML later updates it instead of making a second copy.
+    xml = library_xml([("2027-02-01 Mon 6pm Hills", "FFFF000000000006", [101, 102, 103])], include_master=False)
+    res = upload(client, agent_headers, xml, name="2027-02-01 Mon 6pm Hills.xml.gz").json()["playlists"][0]
+    assert res["action"] == "updated" and res["playlist_id"] == pid and res["added"] == 1

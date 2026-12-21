@@ -20,6 +20,7 @@ from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from auth import get_current_admin
@@ -29,12 +30,12 @@ from itunes_sync import (
     auto_publish_enabled,
     class_date_from_name,
     content_hash,
-    parse_itunes_file,
+    parse_upload,
     playlist_folder_name,
     playlist_tracks,
     select_class_playlists,
 )
-from metadata_enrichment import search_itunes, search_youtube, YOUTUBE_API_KEY
+from metadata_enrichment import find_itunes_match
 from models import Admin, Playlist, SyncedPlaylist, SyncRun, SyncToken, Track
 
 router = APIRouter()
@@ -220,6 +221,11 @@ def sync_library(db: Session, lib: ITunesFile, owner_id: int) -> tuple:
         tracks = playlist_tracks(lib, pl)
         digest = content_hash(pl, tracks)
         link = db.query(SyncedPlaylist).filter(SyncedPlaylist.source_id == pl.source_id).first()
+        if link is None:
+            # The same playlist may arrive as an XML export and as a text export (which has no ID).
+            by_name = db.query(SyncedPlaylist).filter(func.lower(SyncedPlaylist.source_name) == pl.name.lower()).first()
+            if by_name and (pl.source_id.startswith("name:") or by_name.source_id.startswith("name:")):
+                link = by_name
 
         if link and link.content_hash == digest:
             results.append({"name": pl.name, "action": "unchanged", "playlist_id": link.playlist_id})
@@ -289,7 +295,11 @@ def sync_library(db: Session, lib: ITunesFile, owner_id: int) -> tuple:
 
 
 async def enrich_tracks(track_ids: List[int]):
-    """Add Apple Music / YouTube links and artwork after the upload has been answered."""
+    """
+    Add Apple Music links and artwork after the upload has been answered, but only for songs the store
+    really has. Many class tracks are DJ edits that aren't on any mainstream service, and a wrong link
+    is worse than none. (No YouTube search here: it can't be checked the same way.)
+    """
     if not track_ids:
         return
     db = SessionLocal()
@@ -298,16 +308,10 @@ async def enrich_tracks(track_ids: List[int]):
             track = db.query(Track).filter(Track.id == track_id).first()
             if not track:
                 continue
-            found = await search_itunes(track.title, track.artist) or {}
-            for key in ("apple_music_url", "artwork_url"):
+            found = await find_itunes_match(track.title, track.artist) or {}
+            for key in ("apple_music_url", "artwork_url", "release_year"):
                 if found.get(key) and not getattr(track, key):
                     setattr(track, key, found[key])
-            year = found.get("release_year")
-            if year and not track.release_year and str(year).isdigit():
-                track.release_year = int(year)
-            if YOUTUBE_API_KEY and not track.youtube_url:
-                yt = await search_youtube(track.title, track.artist) or {}
-                track.youtube_url = yt.get("youtube_url")
             db.commit()
     except Exception as e:
         print(f"Sync enrichment error: {e}")
@@ -325,7 +329,7 @@ async def agent_upload(
     file_name = file.filename or "upload.xml"
     run = SyncRun(token_id=token.id, file_name=file_name, status="error")
     try:
-        lib = parse_itunes_file(await file.read())
+        lib = parse_upload(await file.read(), file_name)
         results, new_track_ids = sync_library(db, lib, token.created_by)
     except ValueError as e:
         db.rollback()

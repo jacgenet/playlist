@@ -11,8 +11,8 @@ Before you start
 2. In iTunes, make a playlist folder called  Spin Classes  (File > New > Playlist Folder)
    and keep your class playlists inside it. Sub-folders inside it are fine.
    Only playlists in this folder are sent. The rest of your library stays private.
-3. Name each class playlist with its date and time, for example:
-       2026-12-16 Tue 6pm Climb
+3. Name each class playlist with its date (and time if you like), for example:
+       Equinox 09-15-24   or   2026-12-16 Tue 6pm Climb
    The website uses the date in the name as the class date.
 4. Have the sync token ready. It is a long code starting with  spsync_  that you were sent.
 
@@ -29,8 +29,10 @@ playlist in the Spin Classes folder, it shows up on the website within a few min
 
 Exporting a single playlist instead
 -----------------------------------
-You can also send one playlist by hand: in iTunes choose File > Library > Export Playlist...,
-pick "XML files" as the format, and save it into the  Music\Spin Class Exports  folder.
+You can also send one playlist by hand: in iTunes choose File > Library > Export Playlist...
+and save it into the  Music\Spin Class Exports  folder. "XML files" is best because it keeps
+the BPM; "Text files" works too. Name the file like the playlist, with its date
+(iTunes does this for you), for example  Equinox 09-15-24.xml
 
 If something looks wrong
 ------------------------

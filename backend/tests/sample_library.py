@@ -79,3 +79,16 @@ def library_xml(class_playlists=None, include_master=True, folder_name="Spin Cla
     <key>Music Folder</key><string>file://localhost/C:/Users/m/Music/iTunes/iTunes%20Media/</string>
 </dict>
 </plist>""".encode("utf-8")
+
+
+TEXT_HEADER = ["Name", "Artist", "Composer", "Album", "Grouping", "Genre", "Size", "Time", "Year",
+               "Kind", "Comments", "Plays", "Location"]
+
+
+def text_export(rows, encoding="utf-16"):
+    """iTunes 'Export Playlist' as text: tab-separated, CRLF, often UTF-16 with a BOM."""
+    lines = ["\t".join(TEXT_HEADER)]
+    for title, artist, seconds in rows:
+        lines.append("\t".join([title, artist, "", "Some Album", "", "House", "123", str(seconds), "2024",
+                                "MPEG audio file", "Downloaded from somewhere", "3", r"G:\Music\x.mp3"]))
+    return ("\r\n".join(lines) + "\r\n").encode(encoding)

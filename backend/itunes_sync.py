@@ -5,10 +5,10 @@ The agent uploads either:
   * the whole "iTunes Library.xml" (iTunes > Preferences > Advanced > "Share iTunes Library XML
     with other applications"). Only playlists inside the class folder (SYNC_PLAYLIST_FOLDER,
     default "Spin Classes") are imported.
-  * a single exported playlist (File > Library > Export Playlist, XML format). Every playlist in
-    the file is imported.
-
-Both are the same Apple plist format. The library can be tens of MB, so it is parsed as a stream
+  * a single exported playlist (File > Library > Export Playlist). Every playlist in the file is
+    imported. Both export formats work: "XML files" (the same Apple plist format as the library)
+    and "Text files" (tab-separated, often UTF-16, named after the playlist).
+ The library can be tens of MB, so it is parsed as a stream
 and only the fields we need are kept.
 """
 import gzip
@@ -17,6 +17,7 @@ import io
 import json
 import os
 import re
+import csv
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -147,6 +148,75 @@ def _parse_dict(elem) -> dict:
             # Same scalar handling as the manual-import parser.
             result[key.text] = parse_plist_value(value)
     return result
+
+
+def looks_like_text_export(data: bytes) -> bool:
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return True
+    head = data[:200].lstrip(b"\xef\xbb\xbf \t\r\n")
+    return not head.startswith(b"<")
+
+
+def _decode_text(data: bytes) -> str:
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
+def _int_or_none(value: Optional[str]) -> Optional[int]:
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def playlist_name_from_file_name(file_name: str) -> str:
+    name = os.path.basename(file_name.replace("\\", "/"))
+    for ext in (".gz", ".txt", ".xml"):
+        if name.lower().endswith(ext):
+            name = name[: -len(ext)]
+    return name.strip() or "Untitled playlist"
+
+
+def parse_itunes_text(data: bytes, file_name: str) -> ITunesFile:
+    """
+    iTunes "Export Playlist" as Text files: one header row (Name, Artist, Album, Genre, Time, Year...)
+    then one tab-separated row per song, in playlist order. Time is in seconds. The playlist name is
+    the file name, and there is no persistent ID, so the name identifies the playlist.
+    """
+    rows = list(csv.reader(io.StringIO(_decode_text(data)), delimiter="\t"))
+    if not rows or "Name" not in rows[0] or "Artist" not in rows[0]:
+        raise ValueError("Not an iTunes playlist text export (no Name and Artist columns)")
+    header = [h.strip() for h in rows[0]]
+    tracks: Dict[int, ITunesTrack] = {}
+    for i, row in enumerate(rows[1:], start=1):
+        info = dict(zip(header, (c.strip() for c in row)))
+        if not info.get("Name") or not info.get("Artist"):
+            continue
+        seconds = _int_or_none(info.get("Time"))
+        tracks[i] = ITunesTrack(
+            title=info["Name"],
+            artist=info["Artist"],
+            album=info.get("Album") or None,
+            duration=float(seconds) if seconds else None,
+            bpm=_int_or_none(info.get("Beats Per Minute") or info.get("BPM")),
+            genre=info.get("Genre") or None,
+            release_year=_int_or_none(info.get("Year")),
+        )
+    name = playlist_name_from_file_name(file_name)
+    playlist = ITunesPlaylist(source_id="name:" + name.lower(), name=name, track_ids=list(tracks))
+    return ITunesFile(tracks=tracks, playlists=[playlist])
+
+
+def parse_upload(data: bytes, file_name: str) -> ITunesFile:
+    """Any file the agent sends: library XML, exported playlist XML, or exported playlist text."""
+    data = maybe_gunzip(data)
+    if looks_like_text_export(data):
+        return parse_itunes_text(data, file_name)
+    return parse_itunes_file(data)
 
 
 def parse_itunes_file(data: bytes) -> ITunesFile:

@@ -9,9 +9,9 @@ The app runs on Railway and can't reach Malcolm's PC, so a small agent on the PC
 Malcolm's PC                                   Railway
 iTunes Library.xml ─┐                          POST /api/sync/agent/upload  (sync token)
 Music\Spin Class    ├─ SpinSync.ps1 ── gzip ──▶   parse plist (streaming)
-  Exports\*.xml  ───┘   every 60s, only            pick playlists under "Spin Classes"
+  Exports\*.xml/txt┘   every 60s, only            pick playlists under "Spin Classes"
                         when contents change       create / update playlists, log the run
-                                                   look up Apple Music links in background
+                                                   add Apple Music links (exact matches only)
 ```
 
 ## Agent (`windows/`)
@@ -48,6 +48,9 @@ To hand it to Malcolm: zip the `windows` folder and send it along with a token f
 
 ## Import rules (`backend/itunes_sync.py`)
 
+- **File types:** the library XML, an exported playlist as XML (keeps BPM), or an exported playlist as
+  Text (tab-separated, usually UTF-16; no BPM, and the file name is the playlist name). Malcolm's real
+  exports (`Equinox 09-15-24`, `Equinox 08-31-25 Endurance Hour 4x10`, ...) all import cleanly.
 - **Which playlists (W1c / Q19):** from a full library, only playlists anywhere under the playlist
   folder named `SYNC_PLAYLIST_FOLDER` (default `Spin Classes`). From an exported playlist file, every
   playlist in it. Smart playlists count. Built-in lists (Music, Podcasts...) never do.
@@ -55,7 +58,13 @@ To hand it to Malcolm: zip the `windows` folder and send it along with a token f
   are skipped by content hash. A changed playlist keeps the app's title, description, class date and
   publish state; tracks are matched by title + artist so notes, BPM and links edited in the app survive;
   new tracks are added and removed ones deleted. A playlist deleted in the app is not re-created.
-- **Class date (W4 / Q15):** parsed from the playlist name, e.g. `2026-12-16 Tue 6pm Climb`,
+  Text exports have no ID, so they're matched by playlist name; an XML and a text export of the same
+  playlist update one app playlist.
+- **Music links:** many class tracks are DJ edits that exist only on paid DJ stores, so an Apple Music
+  link and artwork are added only when the store has a song whose title (remix name included) and
+  artist really match. No YouTube guessing for synced tracks.
+- **Class date (W4 / Q15):** parsed from the playlist name (US month-day order; first date wins),
+  e.g. `Equinox 09-15-24`, `2026-12-16 Tue 6pm Climb`,
   `12/16/2026 6:30 PM`, `12.16.26`, `2026_12_16 18:15`. Times are read in `CLASS_TIMEZONE`
   (default `UTC`; set it to e.g. `America/Los_Angeles`). No date found: the sync time is used and the
   playlist stays a draft.

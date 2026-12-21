@@ -82,16 +82,21 @@ Say "Checking the connection to $ServerUrl ..."
 
 # 3. Check the iTunes XML and create the exports folder.
 $music = [Environment]::GetFolderPath('MyMusic')
+if (-not $music) { $music = Join-Path $HOME 'Music' }
 $exports = if ($config.ExportsFolder) { $config.ExportsFolder } else { Join-Path $music 'Spin Class Exports' }
 New-Item -ItemType Directory -Force -Path $exports | Out-Null
 $library = if ($config.LibraryXml) { $config.LibraryXml } else { Join-Path $music 'iTunes\iTunes Library.xml' }
 Say ''
-if ((Test-Path $library) -or (Test-Path (Join-Path $music 'iTunes\iTunes Music Library.xml'))) {
+$found = (Test-Path $library) -or (Test-Path (Join-Path $music 'iTunes\iTunes Music Library.xml'))
+foreach ($d in [IO.DriveInfo]::GetDrives()) {
+    if ($d.DriveType -eq 'Fixed' -and $d.IsReady -and (Test-Path (Join-Path $d.RootDirectory.FullName 'Music\iTunes\iTunes Library.xml'))) { $found = $true }
+}
+if ($found) {
     Say "Found your iTunes library file." 'Green'
 } else {
     Say 'Your iTunes library file was not found. To turn it on, in iTunes choose' 'Yellow'
     Say '  Edit > Preferences > Advanced > "Share iTunes Library XML with other applications".' 'Yellow'
-    Say "Or export a playlist (File > Library > Export Playlist..., XML) into: $exports" 'Yellow'
+    Say "Or export a playlist (File > Library > Export Playlist..., XML or Text) into: $exports" 'Yellow'
 }
 
 # 4. Start automatically at sign-in, then start now.

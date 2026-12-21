@@ -6,7 +6,7 @@
     1. The iTunes library XML ("iTunes Library.xml"). The app only imports playlists inside the
        "Spin Classes" playlist folder; everything else in the library is ignored.
     2. The "Spin Class Exports" folder in Music, for playlists exported by hand from iTunes
-       (File > Library > Export Playlist..., XML format).
+       (File > Library > Export Playlist..., as XML or Text; XML keeps BPM).
   If the computer is offline or asleep, changes are sent the next time it can reach the app.
 
   Works with Windows PowerShell 5.1 (built into Windows 10 and 11) and PowerShell 7.
@@ -48,12 +48,20 @@ function Get-Config {
     if (-not $cfg) { throw "No settings found at $ConfigPath. Run the installer first." }
     if (-not $cfg.ServerUrl -or -not $cfg.Token) { throw "ServerUrl and Token must be set in $ConfigPath." }
     $music = [Environment]::GetFolderPath('MyMusic')
+    if (-not $music) { $music = Join-Path $HOME 'Music' }
     $library = $cfg.LibraryXml
     if (-not $library) {
-        foreach ($candidate in @(
-            (Join-Path $music 'iTunes\iTunes Library.xml'),
-            (Join-Path $music 'iTunes\iTunes Music Library.xml'))) {
-            if (Test-Path $candidate) { $library = $candidate; break }
+        # The iTunes folder is usually in Music, but can be on another drive (e.g. G:\Music\iTunes).
+        $candidates = @((Join-Path $music 'iTunes'))
+        foreach ($d in [IO.DriveInfo]::GetDrives()) {
+            if ($d.DriveType -eq 'Fixed' -and $d.IsReady) { $candidates += (Join-Path $d.RootDirectory.FullName 'Music\iTunes') }
+        }
+        foreach ($dir in $candidates) {
+            foreach ($file in @('iTunes Library.xml', 'iTunes Music Library.xml')) {
+                $candidate = Join-Path $dir $file
+                if (Test-Path -LiteralPath $candidate) { $library = $candidate; break }
+            }
+            if ($library) { break }
         }
         if (-not $library) { $library = Join-Path $music 'iTunes\iTunes Library.xml' }
     }
@@ -143,7 +151,8 @@ function Get-CandidateFiles($cfg) {
     $files = @()
     if (Test-Path -LiteralPath $cfg.LibraryXml) { $files += (Get-Item -LiteralPath $cfg.LibraryXml) }
     if (Test-Path -LiteralPath $cfg.ExportsFolder) {
-        $files += @(Get-ChildItem -LiteralPath $cfg.ExportsFolder -Filter '*.xml' -File -ErrorAction SilentlyContinue)
+        $files += @(Get-ChildItem -LiteralPath $cfg.ExportsFolder -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Extension -eq '.xml' -or $_.Extension -eq '.txt' })
     }
     return $files
 }
@@ -154,7 +163,7 @@ $script:Warned = @{}
 function Invoke-SyncPass($cfg) {
     $files = @(Get-CandidateFiles $cfg)
     if ($files.Count -eq 0 -and -not $script:Warned['nofiles']) {
-        Write-Log "Waiting: no iTunes library XML at '$($cfg.LibraryXml)' and no exported .xml files in '$($cfg.ExportsFolder)'."
+        Write-Log "Waiting: no iTunes library XML at '$($cfg.LibraryXml)' and no exported .xml or .txt files in '$($cfg.ExportsFolder)'."
         $script:Warned['nofiles'] = $true
     }
     $sentSomething = $false
