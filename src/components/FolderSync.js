@@ -199,7 +199,7 @@ function FolderSync() {
                       <li key={i}>
                         <span className="capitalize">{d.action}</span>:{' '}
                         {d.playlist_id && d.action !== 'skipped'
-                          ? <a className="text-blue-600 hover:underline" href={`/playlist/${d.playlist_id}`}>{d.name}</a>
+                          ? <a className="text-blue-600 hover:underline" href={`/admin/playlist/${d.playlist_id}`}>{d.name}</a>
                           : d.name}
                         {d.reason && <span className="text-gray-500"> ({d.reason})</span>}
                         {d.action === 'created' && !d.class_date_found && (
