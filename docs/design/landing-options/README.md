@@ -2,7 +2,7 @@
 
 Three directions for the public landing page at spinningninja.com. All three are public (no login), mobile first, and built from the patterns in `docs/product/` design research (class header, big tap rows, search by song).
 
-Live, zoomable previews are on the Design canvas "Spinning Ninja landing page options" (claude.ai artifact). `all-three.png` is a snapshot.
+Live, zoomable previews are on the Design canvas "Spinning Ninja landing page options" (claude.ai artifact). Each option has a phone and a desktop version. `phone.png` and `desktop.png` are snapshots.
 
 | Option | Feel | Borrowed from | Best if |
 |---|---|---|---|
@@ -14,4 +14,6 @@ Class names, times and songs are sample content.
 
 The `.dc.html` files are the Design canvas sources (they need the canvas runtime to render). Once an option is picked, it will be rebuilt in the React app (`src/components/Homepage.js`).
 
-![All three options](all-three.png)
+![Phone versions](phone.png)
+
+![Desktop versions](desktop.png)
