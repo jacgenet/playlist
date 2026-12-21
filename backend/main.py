@@ -31,9 +31,14 @@ def create_initial_admin():
         existing_admin = get_admin_by_email(db, admin_email)
         
         if not existing_admin:
-            # Create initial admin with very short password to avoid bcrypt issues
-            admin_password = os.getenv("ADMIN_PASSWORD", "admin")
-            print(f"Creating admin with password length: {len(admin_password.encode('utf-8'))} bytes")
+            admin_password = os.getenv("ADMIN_PASSWORD")
+            if not admin_password:
+                # The "admin" default is only for local development on SQLite.
+                # On a real database (Railway), never create an admin with a known password.
+                if engine.url.get_backend_name() != "sqlite":
+                    print("ADMIN_PASSWORD is not set; skipping creation of the initial admin")
+                    return
+                admin_password = "admin"
             hashed_password = get_password_hash(admin_password)
             
             admin = Admin(

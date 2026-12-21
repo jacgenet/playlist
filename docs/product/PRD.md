@@ -71,7 +71,7 @@ The repo already has a working first version. This PRD builds on it rather than 
 | Playlist editing | **[BUILT]** | Edit title, description, class date; add, edit, delete and reorder tracks; per-track notes and BPM. |
 | Publish / unpublish | **[BUILT]** | `is_published` flag. |
 | Public playlist page | **[BUILT]** | `/public/playlist/:id` shows tracks, BPM, links, share button. URL uses a numeric id, not a readable slug. |
-| Public homepage / list | **[PARTIAL]** | The homepage calls an admin-only endpoint, so logged-out visitors likely can't see the list of published playlists. |
+| Public homepage / list | **[BUILT]** | `/` is public: lists published playlists from all admins, newest first, via `/api/playlists/public`. Admin pages moved under `/admin`, with a small "Admin sign in" link on the homepage. |
 | Calendar view | **[BUILT]** | Admin calendar of playlists by class date. |
 | Search | **[TODO]** | No search for riders. |
 | Import log | **[TODO]** | Import errors are returned once and not stored. |
@@ -118,7 +118,7 @@ Priority: **P0** = must have for v1 launch, **P1** = should have soon after, **P
 ### 6.5 Rider experience (public)
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| R1 | Public home page lists published playlists, newest first, no login needed. | P0 | Partial (bug) |
+| R1 | Public home page lists published playlists, newest first, no login needed. | P0 | Built (Dec 2026) |
 | R2 | Playlist page: class info, my copy, track list with artist, duration, and links to listen. Mobile first. | P0 | Built |
 | R3 | Find a class fast: filter by date or class type, and search by song or artist across all playlists. | P1 | TODO |
 | R4 | "Open in" buttons for Apple Music, Spotify and YouTube, shown only when a link exists. | P0 | Partial (no Spotify lookup) |
@@ -208,6 +208,7 @@ We'll go through these together; answers move into the sections above.
 5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
+- **v0.3.1 (2026-12-21):** Public site no longer gated by login: homepage and playlist pages are open to riders; admin screens moved under `/admin` (R1 built).
 - **v0.3 (2026-12-20):** Added Malcolm (team member, admin, owns the folder connection) to personas; two admin accounts. Malcolm's folder is a local iTunes folder, so the worker becomes a small sync agent on Malcolm's computer (likely Windows) that pushes to the app (W1a to W1c, W7). New questions Q18 to Q21.
 - **v0.2 (2026-12-20):** Added current focus: design refresh (6.6) and auto-publish worker for Malcolm's folder (6.7). New questions Q11 to Q17. Reordered milestones.
 - **v0.1 (2026-12-20):** First draft. Merged the two earlier PRDs, added current build status from the repo, open questions.

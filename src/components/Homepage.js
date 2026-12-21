@@ -1,27 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
-import { Calendar, Music, Clock, BarChart3, Plus } from 'lucide-react';
+import { Calendar, Music, Clock, BarChart3, Plus, LogIn } from 'lucide-react';
 
 function Homepage() {
   const [playlists, setPlaylists] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
-    // Configure axios for this component
-    const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:8000';
-    axios.defaults.baseURL = apiUrl;
-    
     fetchPublishedPlaylists();
   }, []);
 
   const fetchPublishedPlaylists = async () => {
     try {
-      const response = await axios.get('/api/playlists/');
-      // Filter only published playlists
-      const publishedPlaylists = response.data.filter(playlist => playlist.is_published);
-      setPlaylists(publishedPlaylists);
+      // Public endpoint: published playlists only, newest first, no login needed
+      const response = await axios.get('/api/playlists/public');
+      setPlaylists(response.data);
     } catch (error) {
       console.error('Error fetching playlists:', error);
     } finally {
@@ -76,33 +73,46 @@ function Homepage() {
     <div className="min-h-screen bg-gray-900 text-white">
       {/* Header */}
       <div className="px-6 py-8">
+        {!isAuthenticated && (
+          <div className="flex justify-end -mt-4 mb-4">
+            <Link
+              to="/login"
+              className="inline-flex items-center text-sm text-gray-500 hover:text-gray-300 transition-colors"
+            >
+              <LogIn className="h-4 w-4 mr-1" />
+              Admin sign in
+            </Link>
+          </div>
+        )}
         <h1 className="text-4xl font-bold mb-2">Welcome to Spin Playlist Manager</h1>
         <p className="text-gray-400 text-lg">Discover and enjoy curated spin playlists</p>
         
-        {/* Navigation Links */}
+        {/* Admin shortcuts, only for signed-in admins */}
+        {isAuthenticated && (
         <div className="mt-6 flex flex-wrap gap-4">
           <button
-            onClick={() => navigate('/calendar')}
+            onClick={() => navigate('/admin/calendar')}
             className="flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
           >
             <Calendar className="h-5 w-5 mr-2" />
             Calendar
           </button>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/admin')}
             className="flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
           >
             <BarChart3 className="h-5 w-5 mr-2" />
             Dashboard
           </button>
           <button
-            onClick={() => navigate('/playlist/new')}
+            onClick={() => navigate('/admin/playlist/new')}
             className="flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors"
           >
             <Plus className="h-5 w-5 mr-2" />
             New Playlist
           </button>
         </div>
+        )}
       </div>
 
       {/* Playlist Grid */}

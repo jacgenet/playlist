@@ -66,7 +66,7 @@ function Dashboard() {
         </div>
         <div className="flex space-x-3">
           <Link
-            to="/playlist/new"
+            to="/admin/playlist/new"
             className="btn-primary inline-flex items-center"
           >
             <Plus className="h-4 w-4 mr-2" />
@@ -133,7 +133,7 @@ function Dashboard() {
               <p className="mt-1 text-sm text-gray-500">Get started by creating a new playlist.</p>
               <div className="mt-6">
                 <Link
-                  to="/playlist/new"
+                  to="/admin/playlist/new"
                   className="btn-primary inline-flex items-center"
                 >
                   <Plus className="h-4 w-4 mr-2" />
@@ -195,7 +195,7 @@ function Dashboard() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <Link
-                          to={`/playlist/${playlist.id}`}
+                          to={`/admin/playlist/${playlist.id}`}
                           className="text-blue-600 hover:text-blue-900 mr-4"
                         >
                           Edit

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Calendar, Music, LogOut, Home } from 'lucide-react';
+import { Calendar, Music, LogOut, Home, Globe } from 'lucide-react';
 
 function Layout({ children }) {
   const { user, logout } = useAuth();
@@ -10,12 +10,13 @@ function Layout({ children }) {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/');
   };
 
   const navigation = [
-    { name: 'Dashboard', href: '/', icon: Home },
-    { name: 'Calendar', href: '/calendar', icon: Calendar },
+    { name: 'Dashboard', href: '/admin', icon: Home },
+    { name: 'Calendar', href: '/admin/calendar', icon: Calendar },
+    { name: 'Public site', href: '/', icon: Globe },
   ];
 
   return (
@@ -26,7 +27,7 @@ function Layout({ children }) {
           <div className="flex justify-between h-16">
             <div className="flex">
               <div className="flex-shrink-0 flex items-center">
-                <Link to="/home" className="flex items-center">
+                <Link to="/admin" className="flex items-center">
                   <Music className="h-8 w-8 text-blue-600" />
                   <span className="ml-2 text-xl font-bold text-gray-900 hover:text-blue-600 transition-colors">
                     Spin Playlist Manager

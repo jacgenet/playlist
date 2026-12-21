@@ -9,7 +9,8 @@ load_dotenv()
 # Database URL - defaults to SQLite for development
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./spin_playlist.db")
 
-print(f"Database URL: {DATABASE_URL}")  # Debug logging
+# Log only the database type, never the URL (it contains the password).
+print(f"Database type: {DATABASE_URL.split(':', 1)[0]}")
 
 try:
     # For production PostgreSQL

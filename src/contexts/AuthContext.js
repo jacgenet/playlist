@@ -1,6 +1,17 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
+// Configure axios once, when this module loads, so every page (public or admin)
+// uses the same API base URL before its first request.
+// In production (Railway) the backend serves the frontend, so relative URLs work.
+// In development, use the explicit localhost URL.
+const isProduction = window.location.hostname !== 'localhost';
+axios.defaults.baseURL = isProduction ? '' : (process.env.REACT_APP_API_URL || 'http://localhost:8000');
+const savedToken = localStorage.getItem('token');
+if (savedToken) {
+  axios.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
+}
+
 const AuthContext = createContext();
 
 export function useAuth() {
@@ -15,27 +26,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   
-  console.log('AuthProvider initialized'); // Debug log
-
-  // Configure axios defaults
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    }
-    
-    // Set base URL for API calls
-    // In production (Railway), the frontend is served by the same backend, so use relative URLs
-    // In development, use the explicit localhost URL
-    const isProduction = window.location.hostname !== 'localhost';
-    const apiUrl = isProduction ? '' : (process.env.REACT_APP_API_URL || 'http://localhost:8000');
-    console.log('API URL:', apiUrl, 'isProduction:', isProduction); // Debug log
-    axios.defaults.baseURL = apiUrl;
-  }, []);
 
   const login = async (email, password) => {
     try {
-      console.log('Attempting login with:', { email, baseURL: axios.defaults.baseURL }); // Debug log
       const response = await axios.post('/api/auth/login', {
         email,
         password
@@ -47,9 +40,7 @@ export function AuthProvider({ children }) {
       
       // Get user info
       const userResponse = await axios.get('/api/auth/me');
-      console.log('User data received:', userResponse.data); // Debug log
       setUser(userResponse.data);
-      console.log('User state set, isAuthenticated should be true'); // Debug log
       
       return { success: true };
     } catch (error) {
@@ -90,7 +81,6 @@ export function AuthProvider({ children }) {
   }, []);
 
   const isAuthenticated = !!user;
-  console.log('AuthContext render - user:', user, 'isAuthenticated:', isAuthenticated); // Debug log
   
   const value = {
     user,

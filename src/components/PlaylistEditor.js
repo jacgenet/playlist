@@ -8,7 +8,7 @@ function PlaylistEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const isNew = id === 'new';
+  const isNew = !id || id === 'new';
   
   const [playlist, setPlaylist] = useState({
     title: '',
@@ -23,13 +23,6 @@ function PlaylistEditor() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // Configure axios for this component
-    // In production (Railway), the frontend is served by the same backend, so use relative URLs
-    // In development, use the explicit localhost URL
-    const isProduction = window.location.hostname !== 'localhost';
-    const apiUrl = isProduction ? '' : (process.env.REACT_APP_API_URL || 'http://localhost:8000');
-    axios.defaults.baseURL = apiUrl;
-    
     if (!isNew) {
       fetchPlaylist();
     } else {
@@ -64,7 +57,7 @@ function PlaylistEditor() {
     try {
       if (isNew) {
         const response = await axios.post('/api/playlists/', playlist);
-        navigate(`/playlist/${response.data.id}`);
+        navigate(`/admin/playlist/${response.data.id}`);
       } else {
         await axios.put(`/api/playlists/${id}`, playlist);
       }
@@ -131,7 +124,7 @@ function PlaylistEditor() {
       });
 
       if (response.data.success) {
-        navigate(`/playlist/${response.data.playlist_id}`);
+        navigate(`/admin/playlist/${response.data.playlist_id}`);
       } else {
         setError(response.data.message);
       }

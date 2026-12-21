@@ -22,6 +22,35 @@ async def get_playlists(
     ).offset(skip).limit(limit).all()
     return playlists
 
+# Public (no login) endpoints. These must be declared before "/{playlist_id}"
+# so that "/public" is not parsed as a playlist id.
+@router.get("/public", response_model=List[PlaylistWithTracks])
+async def list_public_playlists(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+):
+    """Published playlists from every admin, newest class first. No login needed."""
+    limit = max(1, min(limit, 200))
+    return db.query(Playlist).filter(
+        Playlist.is_published == True
+    ).order_by(Playlist.class_date.desc()).offset(skip).limit(limit).all()
+
+@router.get("/public/{playlist_id}", response_model=PlaylistWithTracks)
+async def get_public_playlist(playlist_id: int, db: Session = Depends(get_db)):
+    playlist = db.query(Playlist).filter(
+        Playlist.id == playlist_id,
+        Playlist.is_published == True
+    ).first()
+
+    if not playlist:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Playlist not found or not published"
+        )
+
+    return playlist
+
 @router.get("/{playlist_id}", response_model=PlaylistWithTracks)
 async def get_playlist(
     playlist_id: int,
@@ -165,19 +194,3 @@ async def import_xml_playlist(
             message=f"Import failed: {str(e)}",
             errors=[str(e)]
         )
-
-# Public endpoint for published playlists
-@router.get("/public/{playlist_id}", response_model=PlaylistWithTracks)
-async def get_public_playlist(playlist_id: int, db: Session = Depends(get_db)):
-    playlist = db.query(Playlist).filter(
-        Playlist.id == playlist_id,
-        Playlist.is_published == True
-    ).first()
-    
-    if not playlist:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Playlist not found or not published"
-        )
-    
-    return playlist

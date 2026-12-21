@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
-import { Music, Clock, Zap, Share2, ExternalLink, Calendar } from 'lucide-react';
+import { Music, Clock, Zap, Share2, ExternalLink, Calendar, ArrowLeft } from 'lucide-react';
 
 function PublicPlaylist() {
   const { id } = useParams();
@@ -10,13 +10,6 @@ function PublicPlaylist() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    // Configure axios for this component
-    // In production (Railway), the frontend is served by the same backend, so use relative URLs
-    // In development, use the explicit localhost URL
-    const isProduction = window.location.hostname !== 'localhost';
-    const apiUrl = isProduction ? '' : (process.env.REACT_APP_API_URL || 'http://localhost:8000');
-    axios.defaults.baseURL = apiUrl;
-    
     fetchPlaylist();
   }, [id]);
 
@@ -90,6 +83,9 @@ function PublicPlaylist() {
           <p className="mt-1 text-sm text-gray-500">
             This playlist may not exist or may not be published yet.
           </p>
+          <Link to="/" className="mt-4 inline-block text-sm text-blue-600 hover:text-blue-800">
+            See all playlists
+          </Link>
         </div>
       </div>
     );
@@ -100,6 +96,10 @@ function PublicPlaylist() {
       {/* Header */}
       <div className="bg-white shadow-sm">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <Link to="/" className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-4">
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            All playlists
+          </Link>
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">{playlist.title}</h1>
