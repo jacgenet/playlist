@@ -14,18 +14,14 @@ function Login() {
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
-    console.log('Form submitted!', { email, password }); // Debug log
     e.preventDefault();
     setLoading(true);
     setError('');
 
     const result = await login(email, password);
-    console.log('Login result:', result); // Debug log
     
     if (result.success) {
-      console.log('Login successful! Redirecting to homepage...'); // Debug log
-      // Navigate to homepage
-      navigate('/home');
+      navigate('/admin');
     } else {
       setError(result.error);
     }

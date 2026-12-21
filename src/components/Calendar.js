@@ -41,12 +41,12 @@ function Calendar() {
   const handleSelectSlot = ({ start, end }) => {
     // Create new playlist for selected date/time
     const startDate = moment(start).format('YYYY-MM-DDTHH:mm:ss');
-    navigate(`/playlist/new?date=${startDate}`);
+    navigate(`/admin/playlist/new?date=${startDate}`);
   };
 
   const handleSelectEvent = (event) => {
     // Navigate to edit playlist
-    navigate(`/playlist/${event.id}`);
+    navigate(`/admin/playlist/${event.id}`);
   };
 
   const eventStyleGetter = (event) => {
@@ -93,7 +93,7 @@ function Calendar() {
         </div>
         <div className="flex space-x-3">
           <button
-            onClick={() => navigate('/playlist/new')}
+            onClick={() => navigate('/admin/playlist/new')}
             className="btn-primary inline-flex items-center"
           >
             <Plus className="h-4 w-4 mr-2" />
