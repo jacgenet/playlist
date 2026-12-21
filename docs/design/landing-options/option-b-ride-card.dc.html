@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option B: Ride Card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#141414;text-decoration:none}a:hover{opacity:.85}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: {{ground}}; color: #141414; font-family: 'Bricolage Grotesque', system-ui, sans-serif">
+<div style="max-width: 480px; margin: 0 auto; padding: 48px 20px 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center">
+
+<div data-picture-slot style="width: 112px; height: 112px; border-radius: 56px; background: #141414; color: {{ground}}; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; border: 4px solid #141414">Malcolm photo</div>
+<h1 style="margin: 20px 0 0; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -1px">Spinning Ninja</h1>
+<p style="margin: 10px 0 0; font-size: 17px; font-weight: 500; line-height: 1.4; max-width: 320px">Malcolm’s spin playlists. Tap a class, find the song, keep riding.</p>
+
+<div style="display: flex; gap: 12px; margin-top: 20px">
+<a href="#" aria-label="Instagram" style="width: 48px; height: 48px; border-radius: 24px; border: 2px solid #141414; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle></svg>
+</a>
+<a href="#" aria-label="Class schedule" style="width: 48px; height: 48px; border-radius: 24px; border: 2px solid #141414; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+</a>
+<a href="#" aria-label="Share this page" style="width: 48px; height: 48px; border-radius: 24px; border: 2px solid #141414; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8"></path><path d="M12 3v13"></path><path d="M7 8l5-5 5 5"></path></svg>
+</a>
+</div>
+
+<div style="width: 100%; margin-top: 36px; display: flex; flex-direction: column; gap: 12px; text-align: left">
+<p style="margin: 0 0 2px 4px; font-size: 13px; font-weight: 700; letter-spacing: 1.5px">THIS WEEK</p>
+
+<a href="#" style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: #141414; color: #FFFFFF; border: 2px solid #141414">
+<span style="width: 52px; height: 52px; border-radius: 14px; background: {{ground}}; color: #141414; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; line-height: 1"><span style="font-size: 11px; font-weight: 700">TUE</span><span style="font-size: 22px; font-weight: 800">16</span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 18px; font-weight: 700">6pm Climb</span><span style="display: block; font-size: 14px; opacity: .75">14 songs · 45 min · NEW</span></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+<a href="#" style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid #141414">
+<span style="width: 52px; height: 52px; border-radius: 14px; background: #141414; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; line-height: 1"><span style="font-size: 11px; font-weight: 700">SAT</span><span style="font-size: 22px; font-weight: 800">13</span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 18px; font-weight: 700">9am Long Ride</span><span style="display: block; font-size: 14px">18 songs · 60 min</span></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+<a href="#" style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid #141414">
+<span style="width: 52px; height: 52px; border-radius: 14px; background: #141414; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; line-height: 1"><span style="font-size: 11px; font-weight: 700">THU</span><span style="font-size: 22px; font-weight: 800">11</span></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 18px; font-weight: 700">7am Sprints</span><span style="display: block; font-size: 14px">15 songs · 45 min</span></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+
+<p style="margin: 18px 0 2px 4px; font-size: 13px; font-weight: 700; letter-spacing: 1.5px">MORE</p>
+
+<a href="#" style="display: flex; align-items: center; justify-content: center; height: 60px; border-radius: 30px; background: #FFFFFF; border: 2px solid #141414; font-size: 17px; font-weight: 700">All past classes</a>
+<a href="#" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; border-radius: 30px; background: #FFFFFF; border: 2px solid #141414; font-size: 17px; font-weight: 700">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+What was that song?</a>
+<a href="#" style="display: flex; align-items: center; justify-content: center; height: 60px; border-radius: 30px; background: #FFFFFF; border: 2px solid #141414; font-size: 17px; font-weight: 700">Ride with Malcolm: times and studio</a>
+</div>
+
+<p style="margin: 40px 0 0; font-size: 14px; font-weight: 500">spinningninja.com</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ground":{"editor":"color","default":"#FFD43B","options":["#FFD43B","#7CE0C3","#FF9E80","#B9A6FF"]},"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { ground: this.props.ground ?? '#FFD43B' };
+  }
+}
+</script>
+</body>
+</html>
