@@ -31,6 +31,8 @@ _2026-12-20. Based on four sample exports from Malcolm's iTunes library (shared 
 
 ## What the current importer gets wrong (tested on Equinox 09-15-24.xml)
 
+> Update: the folder-sync work in PR #5 adds a new importer (`backend/itunes_sync.py`) built on these same files. It reads play order, takes the class date from the playlist name, handles both XML and .txt, and adds Apple Music links only for exact matches. The notes below are about the older upload importer on `main`.
+
 `backend/itunes_parser.py` reads the `Tracks` section and ignores `Playlists`, so:
 
 1. **Order is wrong**: songs come out in library-ID order, every `position` is 0.
