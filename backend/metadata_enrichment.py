@@ -103,3 +103,62 @@ def format_duration(seconds: float) -> str:
     minutes = int(seconds // 60)
     seconds = int(seconds % 60)
     return f"{minutes:02d}:{seconds:02d}"
+
+
+# --- Verified lookup (used by folder sync) -------------------------------------------------------
+# Many class tracks are DJ edits and remixes that aren't on Apple Music. A plain search then returns
+# some other song, so only accept a result whose title and artist really match.
+
+import re
+import unicodedata
+
+_GENERIC_VERSION = re.compile(
+    r"[\(\[]\s*(original mix|extended mix|extended|original|album version|radio edit|clean|explicit|"
+    r"remastered(?: \d{4})?|\d{4} remaster(?:ed)?|official video|official audio)\s*[\)\]]",
+    re.IGNORECASE,
+)
+_FEAT = re.compile(r"[\(\[]?\s*\b(feat\.?|ft\.?|featuring)\s+[^\)\]]*[\)\]]?", re.IGNORECASE)
+
+
+def _normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
+    text = _GENERIC_VERSION.sub(" ", text)
+    text = _FEAT.sub(" ", text)
+    text = re.sub(r"[^a-z0-9]+", " ", text.lower())
+    return " ".join(text.split())
+
+
+def _artist_names(artist: str):
+    parts = re.split(r",|&|\band\b|\bx\b|\bvs\.?\b|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b", artist or "", flags=re.IGNORECASE)
+    return [n for n in (_normalize(p) for p in parts) if n]
+
+
+def is_same_track(title: str, artist: str, found_title: str, found_artist: str) -> bool:
+    if not found_title or not found_artist:
+        return False
+    if _normalize(title) != _normalize(found_title):
+        return False
+    wanted = _artist_names(artist)
+    found = " " + _normalize(found_artist) + " "
+    return any(f" {name} " in found for name in wanted)
+
+
+async def find_itunes_match(title: str, artist: str) -> Optional[Dict[str, Any]]:
+    """Apple Music link and artwork, only if the store has this exact song (remix included)."""
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(ITUNES_API_BASE, params={
+                'term': f"{artist} {_normalize(title)}", 'media': 'music', 'entity': 'song', 'limit': 10,
+            })
+            response.raise_for_status()
+            for result in response.json().get('results', []):
+                if is_same_track(title, artist, result.get('trackName'), result.get('artistName')):
+                    year = (result.get('releaseDate') or '').split('-')[0]
+                    return {
+                        'apple_music_url': result.get('trackViewUrl'),
+                        'artwork_url': result.get('artworkUrl100'),
+                        'release_year': int(year) if year.isdigit() else None,
+                    }
+    except Exception as e:
+        print(f"iTunes search error: {e}")
+    return None

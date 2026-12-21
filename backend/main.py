@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from database import get_db, engine
 from models import Base
 from auth import get_current_admin
-from routers import auth, playlists, tracks, calendar
+from routers import auth, playlists, tracks, calendar, sync
 
 load_dotenv()
 
@@ -87,6 +87,7 @@ app.include_router(auth.router, prefix="/api/auth", tags=["authentication"])
 app.include_router(playlists.router, prefix="/api/playlists", tags=["playlists"])
 app.include_router(tracks.router, prefix="/api/tracks", tags=["tracks"])
 app.include_router(calendar.router, prefix="/api/calendar", tags=["calendar"])
+app.include_router(sync.router, prefix="/api/sync", tags=["folder sync"])
 
 # Serve static files (React build) - LAST to avoid intercepting API routes
 if os.path.exists("./frontend/build"):

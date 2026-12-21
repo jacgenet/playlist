@@ -60,3 +60,45 @@ class Track(Base):
 
 # Add back reference to Admin
 Admin.playlists = relationship("Playlist", back_populates="creator")
+
+
+class SyncToken(Base):
+    """API token used by the sync agent on Malcolm's computer (never a password)."""
+    __tablename__ = "sync_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    token_hash = Column(String, unique=True, index=True, nullable=False)  # sha256 of the token
+    token_prefix = Column(String, nullable=False)  # first characters, to tell tokens apart in the UI
+    created_by = Column(Integer, ForeignKey("admins.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    last_seen_at = Column(DateTime(timezone=True))
+    revoked_at = Column(DateTime(timezone=True))
+
+    creator = relationship("Admin")
+
+
+class SyncedPlaylist(Base):
+    """Links an iTunes playlist (by its persistent ID) to the app playlist it was imported into."""
+    __tablename__ = "synced_playlists"
+
+    id = Column(Integer, primary_key=True, index=True)
+    source_id = Column(String, unique=True, index=True, nullable=False)  # iTunes Playlist Persistent ID
+    source_name = Column(String)
+    # No FK constraint on purpose: if an admin deletes the playlist, we remember that and don't re-import it.
+    playlist_id = Column(Integer, index=True)
+    content_hash = Column(String)
+    last_synced_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class SyncRun(Base):
+    """One upload from the sync agent, and what happened to it."""
+    __tablename__ = "sync_runs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token_id = Column(Integer, ForeignKey("sync_tokens.id"))
+    file_name = Column(String)
+    status = Column(String, nullable=False)  # "ok" or "error"
+    message = Column(Text)
+    details = Column(Text)  # JSON: per-playlist results
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

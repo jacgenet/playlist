@@ -1,6 +1,6 @@
 # Spin Playlist App: Product Requirements Document
 
-**Status:** Draft v0.3 · **Owner:** Jacquie · **Last updated:** 2026-12-20
+**Status:** Draft v0.4 · **Owner:** Jacquie · **Last updated:** 2026-12-20
 
 > This is a living document. Items marked **[OPEN]** are questions still to decide; see section 10.
 > Items marked **[BUILT]**, **[PARTIAL]** or **[TODO]** show where the current code stands.
@@ -32,7 +32,7 @@ A simple, good-looking website where I can turn a playlist export into a public 
 
 ### Non-goals (v1)
 - Other instructors signing up or managing their own playlists.
-- Rider accounts, comments, likes or follows.
+- Rider accounts, comments, likes or follows. No favoriting songs or classes for now (decided 2026-12-20).
 - Playing music inside the app (we link out to Apple Music, Spotify, YouTube).
 - Building playlists from scratch inside the app as the main workflow (manual add/edit is a fallback, not the core).
 - Native mobile apps.
@@ -128,11 +128,11 @@ Priority: **P0** = must have for v1 launch, **P1** = should have soon after, **P
 ### 6.6 Design refresh (priority)
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| D1 | A visual direction for the site: name, logo or wordmark, colors, type, photo style. | P0 | **[OPEN] Q11** |
+| D1 | A visual direction for the site: name, logo or wordmark, colors, type, photo style. | P0 | Chosen (Dec 2026): "Round 3" in `docs/design/landing-options/round-3/`. Bricolage Grotesque headings, off-white page, cobalt `#2340E8` as a light see-through tint for the featured class and week list, pastel tints per class type. Logo and photo style still open. |
 | D2 | Redesigned public pages: home / playlist list and single playlist page, mobile first. | P0 | **[OPEN] Q12** |
 | D3 | Redesigned admin screens (dashboard, editor, calendar) to match, with less clutter. | P1 | **[OPEN] Q12** |
 | D4 | Design reference: 2 to 3 sites or apps you like the look of. | P0 | **[OPEN] Q11** |
-| D5 | Mockups reviewed and approved before code changes. | P0 | TODO |
+| D5 | Mockups reviewed and approved before code changes. | P0 | Done for the landing page (Jacquie and Malcolm, 2026-12-20) |
 
 ### 6.7 Auto-publish worker (priority)
 Goal: when a new playlist XML file lands in Malcolm's folder, it shows up in the app without me uploading it.
@@ -208,6 +208,7 @@ We'll go through these together; answers move into the sections above.
 5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
+- **v0.4 (2026-12-20):** Landing page design chosen: option C's songs-first schedule layout with C2's bold type, in C's colors with soft tints (D1, D5).
 - **v0.3.1 (2026-12-21):** Public site no longer gated by login: homepage and playlist pages are open to riders; admin screens moved under `/admin` (R1 built).
 - **v0.3 (2026-12-20):** Added Malcolm (team member, admin, owns the folder connection) to personas; two admin accounts. Malcolm's folder is a local iTunes folder, so the worker becomes a small sync agent on Malcolm's computer (likely Windows) that pushes to the app (W1a to W1c, W7). New questions Q18 to Q21.
 - **v0.2 (2026-12-20):** Added current focus: design refresh (6.6) and auto-publish worker for Malcolm's folder (6.7). New questions Q11 to Q17. Reordered milestones.
