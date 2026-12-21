@@ -8,6 +8,7 @@ import Calendar from './components/Calendar';
 import PlaylistEditor from './components/PlaylistEditor';
 import PublicPlaylist from './components/PublicPlaylist';
 import Layout from './components/Layout';
+import FolderSync from './components/FolderSync';
 
 function Spinner() {
   return (
@@ -58,6 +59,7 @@ function App() {
             <Route path="/admin/calendar" element={<AdminRoute><Calendar /></AdminRoute>} />
             <Route path="/admin/playlist/new" element={<AdminRoute><PlaylistEditor /></AdminRoute>} />
             <Route path="/admin/playlist/:id" element={<AdminRoute><PlaylistEditor /></AdminRoute>} />
+            <Route path="/admin/folder-sync" element={<AdminRoute><FolderSync /></AdminRoute>} />
 
             {/* Old admin paths */}
             <Route path="/calendar" element={<Navigate to="/admin/calendar" replace />} />
