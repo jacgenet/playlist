@@ -95,7 +95,7 @@
 /* Recent and all classes */
 .sn-section { margin-top: 44px; }
 .sn-section h2 { margin: 0 0 16px; font-weight: 800; font-size: 30px; }
-.sn-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.sn-cards { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 20px; }
 .sn-card { display: block; padding: 22px; border-radius: 16px; border: 2px solid; }
 .sn-card-chip { padding: 5px 12px; border-radius: 99px; color: #fff; font-size: 12px; font-weight: 700; }
 .sn-card-name { display: block; margin-top: 14px; font-weight: 800; font-size: 22px; line-height: 1.05; }
@@ -149,3 +149,9 @@
 
 .sn-search-box input:focus-visible { outline: none; }
 .sn-search-box:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.sn-btn-round { width: 48px; padding: 0; justify-content: center; }
+.sn-qr { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin: 0 28px 22px; padding: 16px; border-radius: 16px; background: #fff; border: 2px solid var(--tint-border); }
+.sn-qr div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.sn-qr span { color: var(--muted2); font-size: 14px; }
+@media (max-width: 860px) { .sn-qr { margin: 0 16px 16px; } }

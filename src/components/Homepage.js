@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { QRCodeSVG } from 'qrcode.react';
 import { useAuth } from '../contexts/AuthContext';
 import './rider/rider.css';
 import {
@@ -37,6 +38,17 @@ function PlayIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M7 4v16l13-8z" />
+    </svg>
+  );
+}
+
+function QrIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" />
+      <rect x="14" y="3" width="7" height="7" />
+      <rect x="3" y="14" width="7" height="7" />
+      <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" />
     </svg>
   );
 }
@@ -156,15 +168,17 @@ function SongRow({ row, service }) {
 function ClassBox({ playlist, service }) {
   const [showBackups, setShowBackups] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const info = describeClass(playlist);
   const rows = useMemo(() => buildRows(playlist), [playlist]);
   const sum = summarize(rows);
   const visible = showBackups ? rows : rows.filter((r) => r.section !== 'backup');
 
-  useEffect(() => { setShowBackups(false); setCopied(false); }, [playlist.id]);
+  useEffect(() => { setShowBackups(false); setCopied(false); setShowQr(false); }, [playlist.id]);
+  const shareUrl = `${window.location.origin}${classUrl(playlist.id)}`;
 
   const share = async () => {
-    const url = `${window.location.origin}${classUrl(playlist.id)}`;
+    const url = shareUrl;
     if (navigator.share) {
       try {
         await navigator.share({ title: info.name, text: `Songs from ${info.name}`, url });
@@ -198,15 +212,34 @@ function ClassBox({ playlist, service }) {
               {formatDate(playlist.class_date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · with Malcolm
             </span>
           </div>
-          <h2 id="sn-class-title">{info.name}</h2>
+          <h2 id="sn-class-title">{info.name}, {formatDate(playlist.class_date, { month: 'short', day: 'numeric' })}</h2>
           <p className="sn-class-sub">{sub}</p>
           {playlist.description && <p className="sn-desc">{playlist.description}</p>}
         </div>
         <div className="sn-actions">
           {copied && <span className="sn-copied" role="status">Link copied</span>}
           <button type="button" className="sn-btn-line" onClick={share}><ShareIcon />Share</button>
+          <button
+            type="button"
+            className="sn-btn-line sn-btn-round"
+            aria-label="Show QR code for this class"
+            aria-expanded={showQr}
+            onClick={() => setShowQr((v) => !v)}
+          >
+            <QrIcon />
+          </button>
         </div>
       </div>
+      {showQr && (
+        <div className="sn-qr">
+          <QRCodeSVG value={shareUrl} size={168} fgColor="#16161A" bgColor="#FFFFFF" includeMargin />
+          <div>
+            <b>Scan to open this class</b>
+            <span>Riders can point their phone camera here to get every song.</span>
+            <button type="button" className="sn-linkbtn" onClick={() => setShowQr(false)}>Close</button>
+          </div>
+        </div>
+      )}
 
       {rows.length === 0 ? (
         <div className="sn-empty">No songs in this class yet.</div>
@@ -346,14 +379,14 @@ function Homepage({ classId }) {
 
         <ClassBox playlist={current} service={service} />
         <p className="sn-fineprint">
-          Play opens your chosen service. If a song isn’t there, it opens another service that has it, or a search.
+          Play opens your chosen service. If a song isn’t there, it opens another streaming service, then a search.
           Many of Malcolm’s mixes are only sold on DJ stores.
         </p>
 
         {recent.length > 0 && (
           <section className="sn-section" aria-labelledby="sn-recent">
             <h2 id="sn-recent">Recent classes</h2>
-            <div className="sn-cards">
+            <div className="sn-cards" style={{ '--cols': Math.min(recent.length, 3) }}>
               {recent.map((p) => <ClassCard key={p.id} playlist={p} />)}
             </div>
             {playlists.length > CHIP_COUNT + RECENT_COUNT && !showAll && (
