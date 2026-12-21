@@ -32,7 +32,7 @@ A simple, good-looking website where I can turn a playlist export into a public 
 
 ### Non-goals (v1)
 - Other instructors signing up or managing their own playlists.
-- Rider accounts, comments, likes or follows.
+- Rider accounts, comments, likes or follows. No favoriting songs or classes for now (decided 2026-12-20).
 - Playing music inside the app (we link out to Apple Music, Spotify, YouTube).
 - Building playlists from scratch inside the app as the main workflow (manual add/edit is a fallback, not the core).
 - Native mobile apps.
