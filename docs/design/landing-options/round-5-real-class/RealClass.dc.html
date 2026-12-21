@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real class phone: Equinox Sep 15</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F2}
+a{color:#16161A;text-decoration:none}a:hover{color:#2340E8}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F6F5F2; color: #16161A; font-family: 'Bricolage Grotesque', system-ui, sans-serif">
+<div style="max-width: 640px; margin: 0 auto; padding: 0 16px 48px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 2px solid #16161A">
+<a href="#" style="font-weight: 800; font-size: 20px; letter-spacing: -0.5px">Spinning Ninja</a>
+<a href="#" aria-label="Search" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; border: 2px solid #16161A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16161A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+</header>
+
+<nav aria-label="Classes" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px">
+<a href="#" aria-current="page" style="flex: none; padding: 8px 14px; border-radius: 12px; background: rgba(35, 64, 232, 0.14); border: 2px solid rgba(35, 64, 232, 0.6); color: #1A33C2; font-size: 14px"><b>Sep 15</b> · Sunday</a>
+<a href="#" style="flex: none; padding: 8px 14px; border-radius: 12px; background: rgba(35, 64, 232, 0.04); border: 2px solid rgba(35, 64, 232, 0.22); font-size: 14px"><b>Aug 31</b> · Endurance</a>
+<a href="#" style="flex: none; padding: 8px 14px; border-radius: 12px; background: rgba(35, 64, 232, 0.04); border: 2px solid rgba(35, 64, 232, 0.22); font-size: 14px"><b>Aug 12</b> · 3 Hills</a>
+</nav>
+
+<section style="padding: 22px 0 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="padding: 5px 12px; border-radius: 99px; background: #2340E8; color: #FFFFFF; font-size: 12px; font-weight: 700">EQUINOX</span><span style="padding: 5px 12px; border-radius: 99px; border: 1px solid rgba(35, 64, 232, 0.35); font-size: 12px; font-weight: 600">Sun Sep 15, 2024</span></div>
+<h1 style="margin: 12px 0 6px; font-weight: 800; font-size: 38px; line-height: 1; letter-spacing: -1px">Sunday Ride, Sep 15</h1>
+<p style="margin: 0 0 16px; font-size: 15px; color: #4A4A55">{{ count }} songs · {{ total }} · plus 7 backups</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 24px; background: #2340E8; color: #FFFFFF; font-weight: 700; font-size: 15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add playlist to {{ svc }}</a>
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 24px; border: 2px solid rgba(35, 64, 232, 0.35); color: #1A33C2; font-weight: 700; font-size: 15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8"></path><path d="M12 3v13"></path><path d="M7 8l5-5 5 5"></path></svg>Share</a>
+<a href="#" aria-label="Show QR code for this class" style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; border: 2px solid rgba(35, 64, 232, 0.35); color: #1A33C2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"></path></svg></a>
+</div>
+<div style="margin-top: 16px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<span id="svc-label-p" style="font-size: 14px; font-weight: 600; color: #4A4A55">Open songs in</span>
+<div role="group" aria-labelledby="svc-label-p" style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; border: 2px solid rgba(35, 64, 232, 0.22); background: #FFFFFF">
+<sc-for list="{{ svcs }}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{ s.pressed }}" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: {{ s.bg }}; color: {{ s.fg }}; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{ s.name }}</button></sc-for>
+</div>
+</div></div>
+</section>
+
+<ol style="list-style: none; margin: 0; padding: 0; background: rgba(35, 64, 232, 0.08); border: 2px solid rgba(35, 64, 232, 0.35); border-radius: 18px; overflow: hidden">
+<sc-for list="{{ tracks }}" as="t" hint-placeholder-count="8">
+<sc-if value="{{ t.showHead }}" hint-placeholder-val="{{ false }}"><li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px 8px; border-top: 1px solid rgba(35, 64, 232, 0.16); background: rgba(35, 64, 232, 0.05)"><b style="font-size: 13px; letter-spacing: 1.5px; color: #1A33C2; text-transform: uppercase">{{ t.head }}</b><span style="font-size: 13px; color: #4A4A55">{{ t.headNote }}</span></li></sc-if>
+<li style="padding: 12px 14px; border-bottom: 1px solid rgba(35, 64, 232, 0.16)">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 26px; font-weight: 800; font-size: 20px; color: #2340E8; flex: none">{{ t.n }}</span>
+<span style="width: 44px; height: 44px; border-radius: 8px; background: {{ t.art }}; flex: none"></span>
+<span style="flex: 1; min-width: 0"><b style="display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.title }}<sc-if value="{{ t.explicit }}" hint-placeholder-val="{{ false }}"><span title="Explicit" aria-label="Explicit" style="margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #55555E; color: #FFFFFF; font-size: 10px; font-weight: 700; vertical-align: 2px">E</span></sc-if></b><sc-if value="{{ t.hasMix }}" hint-placeholder-val="{{ true }}"><span style="display: block; margin-top: 2px"><span style="padding: 1px 8px; border-radius: 6px; background: rgba(22, 22, 26, 0.06); color: #3A3A44; font-size: 12px; font-weight: 600">{{ t.mix }}</span></span></sc-if><span style="display: block; font-size: 14px; color: #55555E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.artist }}</span></span>
+<a href="#" aria-label="{{ t.playAria }}" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: {{ t.playBg }}; color: {{ t.playFg }}; border: {{ t.playBorder }}; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg></a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0 36px; font-size: 13px; color: #4A4A55">
+<span>{{ t.at }}</span><span>{{ t.bpm }} BPM</span><span>{{ t.len }}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0 36px"><sc-for list="{{ t.services }}" as="sv" hint-placeholder-count="3"><span style="padding: 3px 8px; border-radius: 6px; background: {{ sv.bg }}; color: {{ sv.fg }}; font-size: 12px; font-weight: 600; white-space: nowrap">{{ sv.name }}</span></sc-for><sc-if value="{{ t.none }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #55555E">No link yet</span></sc-if></div>
+</li>
+</sc-for>
+<li style="padding: 6px 14px"><button type="button" onClick="{{ toggleMore }}" style="height: 44px; padding: 0; border: 0; background: transparent; color: #1A33C2; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">{{ moreLabel }}</button></li>
+</ol>
+<p style="margin: 10px 4px 0; font-size: 13px; color: #55555E">Play opens your chosen service, or another one that has the song. Some tracks are only sold on DJ stores.</p>
+
+<section style="margin-top: 36px">
+<h2 style="margin: 0 0 12px; font-weight: 800; font-size: 26px">Recent classes</h2>
+<a href="#" style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 16px; border-radius: 14px; background: rgba(46, 160, 110, 0.10); border: 2px solid rgba(46, 160, 110, 0.35)"><span style="flex: 1"><b style="display: block; font-size: 18px">Endurance Hour 4x10</b><span style="font-size: 14px; color: #55555E">Aug 31, 2025 · 19 songs</span></span><span style="padding: 4px 10px; border-radius: 99px; background: #1E7A52; color: #FFFFFF; font-size: 12px; font-weight: 700">Endurance</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 14px; background: rgba(35, 64, 232, 0.08); border: 2px solid rgba(35, 64, 232, 0.35)"><span style="flex: 1"><b style="display: block; font-size: 18px">3 Hills</b><span style="font-size: 14px; color: #55555E">Aug 12, 2024 · 19 songs</span></span><span style="padding: 4px 10px; border-radius: 99px; background: #2340E8; color: #FFFFFF; font-size: 12px; font-weight: 700">Climb</span></a>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2600}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { svc: 'Spotify', showAll: false };
+  }
+  renderVals() {
+    // From Malcolm's export "Equinox 09-15-24": title, mix, artist, BPM, seconds, explicit, where to find it.
+    // Where-to-find codes are estimates for the mockup (A Apple Music, S Spotify, Y YouTube, D DJ store), not looked up.
+    const T = [
+      ['Undercover Martyn', '', 'Two Door Cinema Club', 160, 168, false, 'ASY'],
+      ['Frisson', 'Original Mix', 'Lauren Mia', 127, 339, false, 'D'],
+      ['Ain’t It Different', 'Original Mix', 'Headie One, AJ Tracey, Stormzy', 154, 196, false, 'ASYD'],
+      ['Good Life', 'Extended Mix', 'Inner City, Danny Lees, Morgan Seatree', 135, 285, false, 'D'],
+      ['Alibi (feat. Rudimental)', 'Shapes VIP Mix', 'Rudimental, Ella Henderson', 174, 182, false, 'D'],
+      ['Summertime Blues', 'Extended Mix', 'Chris Lake, Nathan Nicholson, Sammy Virji', 130, 329, false, 'D'],
+      ['C’mon C’mon', 'Album Version', 'The Von Bondies', 147, 133, false, 'ASY'],
+      ['girl$', 'Layton Giordani Extended Remix', 'Dom Dolla, Layton Giordani', 134, 309, false, 'D'],
+      ['That’s How I’m Feeling', '', 'Jack White', 127, 191, false, 'ASY'],
+      ['Beautiful Day', 'Mat Zo Remix', 'U2', 132, 316, false, 'Y'],
+      ['Husk', '', 'Men I Trust', 129, 204, false, 'ASY'],
+      ['So High', 'Hot Since 82 Remix', 'Shadow Child', 122, 464, false, 'D'],
+      ['I Stand On That (feat. Joyner Lucas & T.I.)', '', 'E-40', 153, 284, true, 'ASY'],
+      ['Alive', 'Alesso Remix', 'Dirty South & Thomas Gold, Kate Elsworth', 128, 354, false, 'Y'],
+      ['Meet Again', 'Original Mix', 'Etherwood, Charlotte Haining', 175, 311, false, 'SD'],
+      ['BACKBONE', 'Original Mix', 'Chase & Status, Stormzy', 176, 166, false, 'ASYD'],
+      ['Lioness', 'Francis Mercier Extended Remix', 'Swedish House Mafia, Niki & The Dove', 122, 315, false, 'D'],
+      ['Ten Toes', 'Original Mix', 'General Levy, MC Spyda, Eksman, Bru-C', 174, 234, false, 'ASYD'],
+      ['Embers', 'Dorian Craft Remix', 'CamelPhat, Shimza, Julia Church', 123, 455, false, '']
+    ];
+    const NAMES = { A: 'Apple Music', S: 'Spotify', Y: 'YouTube', D: 'DJ store' };
+    const KEY = { 'Apple Music': 'A', 'Spotify': 'S', 'YouTube': 'Y' };
+    const ART = ['#C9D2FF', '#E8D4F5', '#FFD9C2', '#CDEBD9', '#FFF0B3'];
+    const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const svc = this.state.svc;
+    let t = 0;
+    const all = T.map((r, i) => {
+      const [title, mix, artist, bpm, dur, explicit, avail] = r;
+      const backup = i >= 12;
+      const start = t; if (!backup) t += dur;
+      const streams = avail.split('').filter((k) => k !== 'D');
+      let label, solid, aria;
+      if (avail.includes(KEY[svc])) { label = svc; solid = true; }
+      else if (streams.length) { label = NAMES[streams[0]]; solid = true; }
+      else if (avail.includes('D')) { label = 'DJ store'; solid = false; }
+      else { label = 'Search'; solid = false; }
+      aria = label === 'Search' ? 'Search for ' + title : (label === 'DJ store' ? 'Buy ' + title + ' from a DJ store' : 'Play ' + title + ' in ' + label);
+      return {
+        showHead: i === 0 || i === 2 || i === 12,
+        head: i < 2 ? 'Warm-up' : (i < 12 ? 'The ride' : 'Backup songs'),
+        headNote: i < 2 ? 'Songs 1 to 2' : (i < 12 ? 'Songs 3 to 12' : 'Ready in case a song won’t play or gets swapped. These may not have been played.'),
+        n: i + 1, title, mix, hasMix: !!mix, artist, bpm, explicit,
+        at: backup ? 'backup' : 'at ' + mmss(start), len: mmss(dur),
+        art: ART[i % ART.length],
+        services: avail.split('').map((k) => ({
+          name: k === 'D' ? 'DJ store · paid' : NAMES[k],
+          bg: k === 'D' ? 'rgba(240, 120, 60, 0.14)' : 'rgba(35, 64, 232, 0.08)',
+          fg: k === 'D' ? '#8A3A12' : '#3A3A44'
+        })),
+        none: avail === '',
+        playLabel: label, playAria: aria,
+        playBg: solid ? '#2340E8' : 'transparent',
+        playFg: solid ? '#FFFFFF' : '#1A33C2',
+        playBorder: solid ? '2px solid #2340E8' : '2px solid rgba(35, 64, 232, 0.45)'
+      };
+    });
+    const showAll = this.state.showAll;
+    return {
+      tracks: showAll ? all : all.slice(0, 12),
+      moreLabel: showAll ? 'Hide backup songs' : 'Show ' + (all.length - 12) + ' backup songs',
+      toggleMore: () => this.setState({ showAll: !showAll }),
+      total: Math.round(t / 60) + ' min',
+      count: 12,
+      svc,
+      svcs: ['Apple Music', 'Spotify', 'YouTube'].map((name) => ({
+        name,
+        bg: name === svc ? '#2340E8' : 'transparent',
+        fg: name === svc ? '#FFFFFF' : '#1A33C2',
+        pressed: name === svc ? 'true' : 'false',
+        pick: () => this.setState({ svc: name })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

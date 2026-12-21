@@ -19,3 +19,4 @@ Living product documents for the Spin Playlist app. Edit them freely; each one h
 4. **Flows and wireframes**: how each story looks on mobile and desktop.
 5. **Technical design**: data model and API changes needed versus what exists today.
 6. **Build plan**: ordered milestones, ready to hand to Cursor or Claude.
+- [import-findings-real-playlists.md](import-findings-real-playlists.md): what Malcolm's real iTunes exports contain and what the importer gets wrong
