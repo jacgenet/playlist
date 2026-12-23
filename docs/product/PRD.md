@@ -1,6 +1,6 @@
 # Spin Playlist App: Product Requirements Document
 
-**Status:** Draft v0.4 · **Owner:** Jacquie · **Last updated:** 2026-12-20
+**Status:** Draft v0.4.1 · **Owner:** Jacquie · **Last updated:** 2026-12-22
 
 > This is a living document. Items marked **[OPEN]** are questions still to decide; see section 10.
 > Items marked **[BUILT]**, **[PARTIAL]** or **[TODO]** show where the current code stands.
@@ -83,9 +83,9 @@ Priority: **P0** = must have for v1 launch, **P1** = should have soon after, **P
 ### 6.1 Admin access
 | ID | Requirement | Priority | Status |
 |----|-------------|----------|--------|
-| A1 | Only invited team members can sign in (me and Malcolm). Public sign-up is disabled; the first admin is created at startup and only a signed-in admin can create another. | P0 | Built (Dec 2026) |
+| A1 | Only invited team members can sign in (me and Malcolm). Public sign-up is disabled; the first admin is created at startup and only a signed-in admin can create another, from the admin **Team** page (`/admin/team`). Every admin sees and edits every playlist (shared team, not per-admin lists). | P0 | Built (Dec 2026) |
 | A2 | Sign-in stays active for a reasonable time (for example 7 days) so I'm not logging in every class. | P1 | **[OPEN] Q6** |
-| A3 | Password reset path that doesn't need a developer. | P2 | TODO |
+| A3 | Password reset path that doesn't need a developer. | P2 | Partial: a signed-in admin can change their own password on the Team page; no reset for a forgotten password yet. |
 
 ### 6.2 Import
 | ID | Requirement | Priority | Status |
@@ -208,6 +208,7 @@ We'll go through these together; answers move into the sections above.
 5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
+- **v0.4.1 (2026-12-22):** Admin Team page: list admins, add an admin (for Malcolm's login), change your own password (min 10 characters). Playlists are shared by the whole team instead of filtered to their creator (A1, A3).
 - **v0.4 (2026-12-20):** Landing page design chosen: option C's songs-first schedule layout with C2's bold type, in C's colors with soft tints (D1, D5).
 - **v0.3.1 (2026-12-21):** Public site no longer gated by login: homepage and playlist pages are open to riders; admin screens moved under `/admin` (R1 built).
 - **v0.3 (2026-12-20):** Added Malcolm (team member, admin, owns the folder connection) to personas; two admin accounts. Malcolm's folder is a local iTunes folder, so the worker becomes a small sync agent on Malcolm's computer (likely Windows) that pushes to the app (W1a to W1c, W7). New questions Q18 to Q21.

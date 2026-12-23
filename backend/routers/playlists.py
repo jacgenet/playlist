@@ -17,9 +17,7 @@ async def get_playlists(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
-    playlists = db.query(Playlist).filter(
-        Playlist.created_by == current_admin.id
-    ).offset(skip).limit(limit).all()
+    playlists = db.query(Playlist).offset(skip).limit(limit).all()
     return playlists
 
 # Public (no login) endpoints. These must be declared before "/{playlist_id}"
@@ -58,8 +56,7 @@ async def get_playlist(
     current_admin: Admin = Depends(get_current_admin)
 ):
     playlist = db.query(Playlist).filter(
-        Playlist.id == playlist_id,
-        Playlist.created_by == current_admin.id
+        Playlist.id == playlist_id
     ).first()
     
     if not playlist:
@@ -93,8 +90,7 @@ async def update_playlist(
     current_admin: Admin = Depends(get_current_admin)
 ):
     playlist = db.query(Playlist).filter(
-        Playlist.id == playlist_id,
-        Playlist.created_by == current_admin.id
+        Playlist.id == playlist_id
     ).first()
     
     if not playlist:
@@ -118,8 +114,7 @@ async def delete_playlist(
     current_admin: Admin = Depends(get_current_admin)
 ):
     playlist = db.query(Playlist).filter(
-        Playlist.id == playlist_id,
-        Playlist.created_by == current_admin.id
+        Playlist.id == playlist_id
     ).first()
     
     if not playlist:
