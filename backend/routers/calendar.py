@@ -16,9 +16,7 @@ async def get_calendar_events(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
-    query = db.query(Playlist).filter(
-        Playlist.created_by == current_admin.id
-    )
+    query = db.query(Playlist)
     
     if start_date:
         query = query.filter(Playlist.class_date >= start_date)

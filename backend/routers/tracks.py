@@ -14,10 +14,9 @@ async def get_playlist_tracks(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
-    # Verify playlist ownership
+    # Any admin on the team can work on any playlist
     playlist = db.query(Playlist).filter(
-        Playlist.id == playlist_id,
-        Playlist.created_by == current_admin.id
+        Playlist.id == playlist_id
     ).first()
     
     if not playlist:
@@ -39,10 +38,9 @@ async def create_track(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
-    # Verify playlist ownership
+    # Any admin on the team can work on any playlist
     playlist = db.query(Playlist).filter(
-        Playlist.id == playlist_id,
-        Playlist.created_by == current_admin.id
+        Playlist.id == playlist_id
     ).first()
     
     if not playlist:
@@ -67,10 +65,9 @@ async def update_track(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
-    # Get track and verify playlist ownership
+    # Any admin on the team can work on any track
     track = db.query(Track).join(Playlist).filter(
-        Track.id == track_id,
-        Playlist.created_by == current_admin.id
+        Track.id == track_id
     ).first()
     
     if not track:
@@ -93,10 +90,9 @@ async def delete_track(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
-    # Get track and verify playlist ownership
+    # Any admin on the team can work on any track
     track = db.query(Track).join(Playlist).filter(
-        Track.id == track_id,
-        Playlist.created_by == current_admin.id
+        Track.id == track_id
     ).first()
     
     if not track:
@@ -116,10 +112,9 @@ async def reorder_tracks(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin)
 ):
-    # Get track and verify playlist ownership
+    # Any admin on the team can work on any track
     track = db.query(Track).join(Playlist).filter(
-        Track.id == track_id,
-        Playlist.created_by == current_admin.id
+        Track.id == track_id
     ).first()
     
     if not track:
