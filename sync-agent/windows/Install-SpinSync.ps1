@@ -8,8 +8,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# The app's address. Change this once the spinningninja.com domain points at the app.
-$DefaultServerUrl = 'https://playlist-production-3535.up.railway.app'
+# The app's address. Use the www address: the bare spinningninja.com only forwards to www,
+# and uploads don't survive a redirect.
+$DefaultServerUrl = 'https://www.spinningninja.com'
 $TaskName = 'SpinSync'
 $DataDir = Join-Path $env:LOCALAPPDATA 'SpinSync'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path

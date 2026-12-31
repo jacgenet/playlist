@@ -28,8 +28,11 @@ Music\Spin Class    ├─ SpinSync.ps1 ── gzip ──▶   parse plist (str
 - `Uninstall SpinSync.cmd`: removes the task, shortcut and settings.
 - `README.txt`: setup steps written for Malcolm.
 
-The app address is `$DefaultServerUrl` at the top of `Install-SpinSync.ps1`. Update it when the
-spinningninja.com domain is live (or edit `ServerUrl` in the installed `config.json`).
+The app address is `$DefaultServerUrl` at the top of `Install-SpinSync.ps1`: `https://www.spinningninja.com`.
+Keep the `www`: the bare `spinningninja.com` is a GoDaddy forward to www, and uploads don't follow
+redirects. The old Railway address (`playlist-production-3535.up.railway.app`) still works too.
+An agent that's already installed keeps the address it was installed with; to change it, run the
+installer again or edit `ServerUrl` in `%LOCALAPPDATA%\SpinSync\config.json`.
 
 To hand it to Malcolm: zip the `windows` folder and send it along with a token from the admin
 "Folder sync" page.
