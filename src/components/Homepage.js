@@ -11,86 +11,35 @@ import {
   buildRows,
   describeClass,
   formatDate,
-  minutes,
   mmss,
   playTarget,
   summarize,
 } from './rider/classData';
 
-const ART = ['#C9D2FF', '#E8D4F5', '#FFD9C2', '#CDEBD9', '#FFF0B3'];
 const SERVICE_KEY = 'sn.service';
-function PlayIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M7 4v16l13-8z" />
-    </svg>
-  );
-}
-
-function QrIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <rect x="3" y="3" width="7" height="7" />
-      <rect x="14" y="3" width="7" height="7" />
-      <rect x="3" y="14" width="7" height="7" />
-      <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2" />
-    </svg>
-  );
-}
-
-function ShareIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 12v8h16v-8" />
-      <path d="M12 3v13" />
-      <path d="M7 8l5-5 5 5" />
-    </svg>
-  );
+function pad2(n) {
+  return String(n).padStart(2, '0');
 }
 
 function SongRow({ row, service }) {
   const t = row.track;
   const target = playTarget(t, service);
-  const at = row.section === 'backup' ? 'backup' : `at ${mmss(row.start)}`;
+  const at = row.section === 'backup' ? 'Backup' : mmss(row.start);
   return (
     <div className="sn-row">
-      <span className="sn-n">{row.n}</span>
+      <span className="sn-n" aria-label={`Song ${row.n}`}>{pad2(row.n)}</span>
       <span className="sn-song">
-        {t.artwork_url
-          ? <img className="sn-art" src={t.artwork_url} alt="" loading="lazy" />
-          : <span className="sn-art" style={{ background: ART[(row.n - 1) % ART.length] }} />}
-        <span className="sn-song-text">
+        <span className="sn-song-line">
           {t.song_slug ? <Link to={songUrl(t.song_slug)} className="sn-title">{row.title}</Link> : <span className="sn-title">{row.title}</span>}
           {row.mix && <span className="sn-mix">{row.mix}</span>}
-          <ArtistLinks track={t} className="sn-artist" />
         </span>
+        <ArtistLinks track={t} className="sn-artist" />
       </span>
       <span className="sn-at">{at}</span>
-      <span className="sn-bpm">{t.bpm || ''}</span>
-      <span className="sn-where">
-        {target.links.length === 0 && <span className="sn-nolink">No link yet</span>}
-        {target.links.map((l) => (
-          <a key={l.service} className="sn-svc-pill" href={l.url} target="_blank" rel="noopener noreferrer">{l.service}</a>
-        ))}
-      </span>
-      <a
-        className={`sn-play ${target.solid ? 'sn-play-solid' : 'sn-play-line'}`}
-        href={target.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={target.aria}
-      >
-        <PlayIcon />{target.label}
-      </a>
       <span className="sn-len">{mmss(t.duration)}</span>
-      <span className="sn-mobile-meta">
-        <span>{at}</span>
-        {t.bpm ? <span>{t.bpm} BPM</span> : null}
-        <span>{mmss(t.duration)}</span>
-        {target.links.length === 0
-          ? <span className="sn-nolink">No link yet</span>
-          : target.links.map((l) => <span key={l.service} className="sn-svc-pill">{l.service}</span>)}
-      </span>
+      <a className="sn-play" href={target.url} target="_blank" rel="noopener noreferrer" aria-label={target.aria} title={target.aria}>
+        {target.solid ? 'Play' : 'Search'}
+      </a>
     </div>
   );
 }
@@ -125,87 +74,78 @@ function ClassBox({ playlist, service, onService }) {
     }
   };
 
-  const sub = [
-    `${sum.mainCount} songs`,
-    sum.seconds ? minutes(sum.seconds) : null,
-    sum.bpmMin ? (sum.bpmMin === sum.bpmMax ? `${sum.bpmMin} BPM` : `${sum.bpmMin} to ${sum.bpmMax} BPM`) : null,
-    sum.backups ? `plus ${sum.backups} backup${sum.backups === 1 ? '' : 's'}` : null,
+  const kicker = [
+    formatDate(playlist.class_date, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }),
+    info.studio,
   ].filter(Boolean).join(' · ');
+  const facts = [
+    `${sum.mainCount} song${sum.mainCount === 1 ? '' : 's'}${sum.seconds ? `, ${Math.round(sum.seconds / 60)} minutes` : ''}.`,
+    sum.bpmMin ? (sum.bpmMin === sum.bpmMax ? `${sum.bpmMin} BPM.` : `${sum.bpmMin} to ${sum.bpmMax} BPM.`) : null,
+    sum.backups ? `${sum.backups} backup song${sum.backups === 1 ? '' : 's'}.` : null,
+  ].filter(Boolean);
 
   return (
     <section className="sn-class" aria-labelledby="sn-class-title">
-      <div className="sn-class-head">
-        <div style={{ minWidth: 0 }}>
-          <div className="sn-pills">
-            {info.studio && <span className="sn-pill-solid">{info.studio}</span>}
-            <span className="sn-pill-line">
-              {formatDate(playlist.class_date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · with Malcolm
-            </span>
+      <div className="sn-class-info">
+        <div className="sn-kicker">{kicker}</div>
+        <h1 id="sn-class-title">{info.name}</h1>
+        <p className="sn-class-sub">{facts.map((f) => <span key={f}>{f}</span>)}</p>
+        {playlist.description && <p className="sn-desc">{playlist.description}</p>}
+        <div className="sn-svc">
+          <span id="sn-svc-label" className="sn-svc-label">Open songs in</span>
+          <div className="sn-seg" role="group" aria-labelledby="sn-svc-label">
+            {SERVICES.map((s) => (
+              <button key={s} type="button" aria-pressed={s === service} onClick={() => onService(s)}>{s}</button>
+            ))}
           </div>
-          <h2 id="sn-class-title">{info.name}, {formatDate(playlist.class_date, { month: 'short', day: 'numeric' })}</h2>
-          <p className="sn-class-sub">{sub}</p>
-          {playlist.description && <p className="sn-desc">{playlist.description}</p>}
         </div>
         <div className="sn-actions">
-          <div className="sn-svc">
-            <span id="sn-svc-label" className="sn-svc-label">Open songs in</span>
-            <div className="sn-seg" role="group" aria-labelledby="sn-svc-label">
-              {SERVICES.map((s) => (
-                <button key={s} type="button" aria-pressed={s === service} onClick={() => onService(s)}>{s}</button>
-              ))}
-            </div>
-          </div>
+          <button type="button" className="sn-textbtn" onClick={share}>Share</button>
+          <button type="button" className="sn-textbtn" aria-expanded={showQr} onClick={() => setShowQr((v) => !v)}>QR code</button>
           {copied && <span className="sn-copied" role="status">Link copied</span>}
-          <button type="button" className="sn-btn-line" onClick={share}><ShareIcon />Share</button>
-          <button
-            type="button"
-            className="sn-btn-line sn-btn-round"
-            aria-label="Show QR code for this class"
-            aria-expanded={showQr}
-            onClick={() => setShowQr((v) => !v)}
-          >
-            <QrIcon />
-          </button>
         </div>
-      </div>
-      {showQr && (
-        <div className="sn-qr">
-          <QRCodeSVG value={shareUrl} size={168} fgColor="#16161A" bgColor="#FFFFFF" includeMargin />
-          <div>
-            <b>Scan to open this class</b>
-            <span>Riders can point their phone camera here to get every song.</span>
-            <button type="button" className="sn-linkbtn" onClick={() => setShowQr(false)}>Close</button>
-          </div>
-        </div>
-      )}
-
-      {rows.length === 0 ? (
-        <div className="sn-empty">No songs in this class yet.</div>
-      ) : (
-        <>
-          <div className="sn-thead" aria-hidden="true">
-            <span>#</span><span>SONG AND ARTIST</span><span>STARTS</span><span>BPM</span><span>WHERE TO FIND IT</span><span /><span style={{ textAlign: 'right' }}>LENGTH</span>
-          </div>
-          {visible.map((row) => (
-            <React.Fragment key={row.track.id}>
-              {row.startsSection && (
-                <div className="sn-sec">
-                  <b>{SECTION_LABEL[row.section].head}</b>
-                  <span>{SECTION_LABEL[row.section].note(...(sum.ranges[row.section] || []))}</span>
-                </div>
-              )}
-              <SongRow row={row} service={service} />
-            </React.Fragment>
-          ))}
-          {sum.backups > 0 && (
-            <div className="sn-more">
-              <button type="button" aria-expanded={showBackups} onClick={() => setShowBackups((v) => !v)}>
-                {showBackups ? 'Hide backup songs' : `Show ${sum.backups} backup song${sum.backups === 1 ? '' : 's'}`}
-              </button>
+        {showQr && (
+          <div className="sn-qr">
+            <QRCodeSVG value={shareUrl} size={168} fgColor="#16161A" bgColor="#FFFFFF" includeMargin />
+            <div>
+              <b>Scan to open this class</b>
+              <span>Riders can point their phone camera here to get every song.</span>
+              <button type="button" className="sn-textbtn" onClick={() => setShowQr(false)}>Close</button>
             </div>
-          )}
-        </>
-      )}
+          </div>
+        )}
+      </div>
+
+      <div className="sn-class-songs">
+        {rows.length === 0 ? (
+          <div className="sn-empty">No songs in this class yet.</div>
+        ) : (
+          <>
+            {visible.map((row) => (
+              <React.Fragment key={row.track.id}>
+                {row.startsSection && (
+                  <div className="sn-sec">
+                    <b>{SECTION_LABEL[row.section].head}</b>
+                    <span>{SECTION_LABEL[row.section].note(...(sum.ranges[row.section] || []))}</span>
+                  </div>
+                )}
+                <SongRow row={row} service={service} />
+              </React.Fragment>
+            ))}
+            {sum.backups > 0 && (
+              <div className="sn-more">
+                <button type="button" className="sn-textbtn" aria-expanded={showBackups} onClick={() => setShowBackups((v) => !v)}>
+                  {showBackups ? 'Hide backup songs' : `Show ${sum.backups} backup song${sum.backups === 1 ? '' : 's'}`}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+        <p className="sn-fineprint">
+          Play opens your chosen service. If a song isn’t there, it opens another streaming service, then a search.
+          Many of Malcolm’s mixes are only sold on DJ stores.
+        </p>
+      </div>
     </section>
   );
 }
@@ -282,17 +222,12 @@ function Homepage({ classId }) {
           </Link>
         )}
         <ClassBox playlist={current} service={service} onService={pickService} />
-        <p className="sn-fineprint">
-          Play opens your chosen service. If a song isn’t there, it opens another streaming service, then a search.
-          Many of Malcolm’s mixes are only sold on DJ stores.
-        </p>
       </>
     );
   }
 
   return (
     <SiteLayout playlists={playlists}>
-      <h1 className="sn-visually-hidden">What did we ride to? Songs from Malcolm’s spin classes</h1>
       {body}
     </SiteLayout>
   );
