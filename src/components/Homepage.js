@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { QRCodeSVG } from 'qrcode.react';
-import { useAuth } from '../contexts/AuthContext';
-import './rider/rider.css';
+import SiteLayout, { classUrl } from './rider/SiteLayout';
+import DateStrip from './rider/DateStrip';
 import {
   SERVICES,
   SECTION_LABEL,
@@ -18,22 +18,6 @@ import {
 
 const ART = ['#C9D2FF', '#E8D4F5', '#FFD9C2', '#CDEBD9', '#FFF0B3'];
 const SERVICE_KEY = 'sn.service';
-const CHIP_COUNT = 3;
-const RECENT_COUNT = 3;
-
-function classUrl(id) {
-  return `/public/playlist/${id}`;
-}
-
-function SearchIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55555E" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
-    </svg>
-  );
-}
-
 function PlayIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -60,61 +44,6 @@ function ShareIcon() {
       <path d="M12 3v13" />
       <path d="M7 8l5-5 5 5" />
     </svg>
-  );
-}
-
-// Search across class names and every song in every class.
-function SearchBox({ playlists }) {
-  const [q, setQ] = useState('');
-  const [open, setOpen] = useState(false);
-  const term = q.trim().toLowerCase();
-
-  const results = useMemo(() => {
-    if (term.length < 2) return [];
-    const out = [];
-    playlists.forEach((p) => {
-      const info = describeClass(p);
-      const date = formatDate(p.class_date, { month: 'short', day: 'numeric', year: 'numeric' });
-      if (`${p.title} ${info.name} ${p.description || ''}`.toLowerCase().includes(term)) {
-        out.push({ key: `c${p.id}`, id: p.id, main: info.name, sub: `Class · ${date}` });
-      }
-      (p.tracks || []).forEach((t) => {
-        if (`${t.title} ${t.artist}`.toLowerCase().includes(term)) {
-          out.push({ key: `t${t.id}`, id: p.id, main: `${t.title} · ${t.artist}`, sub: `Song ${t.position} in ${info.name}, ${date}` });
-        }
-      });
-    });
-    return out.slice(0, 30);
-  }, [playlists, term]);
-
-  return (
-    <div className="sn-search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-      <label htmlFor="sn-q" className="sn-visually-hidden">Search songs, artists or classes</label>
-      <div className="sn-search-box">
-        <SearchIcon />
-        <input
-          id="sn-q"
-          type="search"
-          placeholder="Search songs, artists or classes"
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-          autoComplete="off"
-        />
-      </div>
-      {open && term.length >= 2 && (
-        <div className="sn-results" role="region" aria-label="Search results">
-          {results.length === 0 && <p>Nothing matches “{q.trim()}”.</p>}
-          {results.map((r) => (
-            <Link key={r.key} to={classUrl(r.id)} onClick={() => { setOpen(false); setQ(''); }}>
-              {r.main}
-              <small>{r.sub}</small>
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -165,7 +94,7 @@ function SongRow({ row, service }) {
   );
 }
 
-function ClassBox({ playlist, service }) {
+function ClassBox({ playlist, service, onService }) {
   const [showBackups, setShowBackups] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
@@ -217,6 +146,14 @@ function ClassBox({ playlist, service }) {
           {playlist.description && <p className="sn-desc">{playlist.description}</p>}
         </div>
         <div className="sn-actions">
+          <div className="sn-svc">
+            <span id="sn-svc-label" className="sn-svc-label">Open songs in</span>
+            <div className="sn-seg" role="group" aria-labelledby="sn-svc-label">
+              {SERVICES.map((s) => (
+                <button key={s} type="button" aria-pressed={s === service} onClick={() => onService(s)}>{s}</button>
+              ))}
+            </div>
+          </div>
           {copied && <span className="sn-copied" role="status">Link copied</span>}
           <button type="button" className="sn-btn-line" onClick={share}><ShareIcon />Share</button>
           <button
@@ -272,30 +209,13 @@ function ClassBox({ playlist, service }) {
   );
 }
 
-function ClassCard({ playlist }) {
-  const info = describeClass(playlist);
-  const t = info.type;
-  const date = formatDate(playlist.class_date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  const count = (playlist.tracks || []).length;
-  return (
-    <Link to={classUrl(playlist.id)} className="sn-card" style={{ background: t.bg, borderColor: t.border }}>
-      <span className="sn-card-chip" style={{ background: t.chip }}>{t.key}</span>
-      <span className="sn-card-name">{info.name}</span>
-      <span className="sn-card-meta">{[date, info.studio, `${count} songs`].filter(Boolean).join(' · ')}</span>
-    </Link>
-  );
-}
-
 // Public home and class page. With no classId it shows the newest class.
 function Homepage({ classId }) {
-  const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
   const [playlists, setPlaylists] = useState([]);
   const [extra, setExtra] = useState(null); // a class opened by link that isn't in the list
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notFound, setNotFound] = useState(false);
-  const [showAll, setShowAll] = useState(false);
   const [service, setService] = useState(() => {
     const saved = window.localStorage.getItem(SERVICE_KEY);
     return SERVICES.includes(saved) ? saved : 'Spotify';
@@ -327,9 +247,8 @@ function Homepage({ classId }) {
   };
 
   const current = wanted ? (inList || (extra && extra.id === wanted ? extra : null)) : playlists[0];
-  const chips = playlists.slice(0, CHIP_COUNT);
-  if (current && !chips.some((p) => p.id === current.id)) chips.push(current);
-  const recent = playlists.filter((p) => !chips.some((c) => c.id === p.id)).slice(0, RECENT_COUNT);
+  const latest = playlists[0];
+  const stripClasses = current && !playlists.some((p) => p.id === current.id) ? [...playlists, current] : playlists;
 
   useEffect(() => {
     document.title = current ? `${describeClass(current).name} · Spinning Ninja` : 'Spinning Ninja';
@@ -355,104 +274,26 @@ function Homepage({ classId }) {
   } else {
     body = (
       <>
-        <nav className="sn-nav" aria-label="Classes">
-          <span className="sn-nav-title">Classes</span>
-          {chips.map((p) => (
-            <Link key={p.id} to={classUrl(p.id)} className="sn-chip" aria-current={p.id === current.id ? 'page' : undefined}>
-              <b>{formatDate(p.class_date, { month: 'short', day: 'numeric', year: 'numeric' })}</b>
-              <span>{describeClass(p).name}</span>
-            </Link>
-          ))}
-          {playlists.length > CHIP_COUNT && (
-            <button
-              type="button"
-              className="sn-linkbtn"
-              onClick={() => {
-                setShowAll(true);
-                setTimeout(() => document.getElementById('sn-all')?.scrollIntoView({ behavior: 'smooth' }), 0);
-              }}
-            >
-              All classes
-            </button>
-          )}
-        </nav>
-
-        <ClassBox playlist={current} service={service} />
+        <DateStrip playlists={stripClasses} current={current} />
+        {latest && current.id !== latest.id && (
+          <Link to="/" className="sn-back">
+            ← Back to the latest class ({formatDate(latest.class_date, { month: 'short', day: 'numeric', year: 'numeric' })})
+          </Link>
+        )}
+        <ClassBox playlist={current} service={service} onService={pickService} />
         <p className="sn-fineprint">
           Play opens your chosen service. If a song isn’t there, it opens another streaming service, then a search.
           Many of Malcolm’s mixes are only sold on DJ stores.
         </p>
-
-        {recent.length > 0 && (
-          <section className="sn-section" aria-labelledby="sn-recent">
-            <h2 id="sn-recent">Recent classes</h2>
-            <div className="sn-cards" style={{ '--cols': Math.min(recent.length, 3) }}>
-              {recent.map((p) => <ClassCard key={p.id} playlist={p} />)}
-            </div>
-            {playlists.length > CHIP_COUNT + RECENT_COUNT && !showAll && (
-              <button type="button" className="sn-linkbtn" style={{ marginTop: 20 }} onClick={() => setShowAll(true)}>
-                Browse all classes
-              </button>
-            )}
-          </section>
-        )}
-
-        {showAll && (
-          <section className="sn-section" id="sn-all" aria-labelledby="sn-all-title">
-            <h2 id="sn-all-title">All classes</h2>
-            <ul className="sn-list">
-              {playlists.map((p) => {
-                const info = describeClass(p);
-                return (
-                  <li key={p.id}>
-                    <Link to={classUrl(p.id)} aria-current={p.id === current.id ? 'page' : undefined}>
-                      <b>{formatDate(p.class_date, { month: 'short', day: 'numeric', year: 'numeric' })}</b>
-                      {info.name}
-                      <span>{[info.studio, `${(p.tracks || []).length} songs`].filter(Boolean).join(' · ')}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
       </>
     );
   }
 
   return (
-    <div className="sn">
-      <div className="sn-wrap">
-        <header className="sn-header">
-          <Link to="/" className="sn-brand">Spinning Ninja</Link>
-          <SearchBox playlists={playlists} />
-        </header>
-
-        <section className="sn-hero">
-          <div>
-            <h1>What did we ride to?</h1>
-            <p>Every song from every class, in the order we rode to it.</p>
-          </div>
-          <div className="sn-svc">
-            <span id="sn-svc-label" className="sn-svc-label">Open songs in</span>
-            <div className="sn-seg" role="group" aria-labelledby="sn-svc-label">
-              {SERVICES.map((s) => (
-                <button key={s} type="button" aria-pressed={s === service} onClick={() => pickService(s)}>{s}</button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {body}
-
-        <footer className="sn-footer">
-          <span>Playlists from Malcolm’s spin classes.</span>
-          {isAuthenticated
-            ? <button type="button" className="sn-linkbtn" style={{ fontSize: 14, fontWeight: 500, color: 'inherit' }} onClick={() => navigate('/admin')}>Admin dashboard</button>
-            : <Link to="/login">Admin sign in</Link>}
-        </footer>
-      </div>
-    </div>
+    <SiteLayout playlists={playlists}>
+      <h1 className="sn-visually-hidden">What did we ride to? Songs from Malcolm’s spin classes</h1>
+      {body}
+    </SiteLayout>
   );
 }
 

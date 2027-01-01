@@ -43,7 +43,7 @@ export function describeClass(playlist) {
   if (m) {
     const first = raw.indexOf(m[0]);
     studio = raw.slice(0, first).trim();
-    theme = raw.slice(first).replace(NAME_DATE, '').replace(/^[\s\-–·]+/, '').trim();
+    theme = raw.slice(first).replace(NAME_DATE, '').replace(/^[\s\-–·]+/, '').trim().replace(/^\((.*)\)$/, '$1').trim();
   }
   const weekday = date ? date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) : '';
   const name = theme || (weekday ? `${weekday} Ride` : raw || 'Class');

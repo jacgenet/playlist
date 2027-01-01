@@ -10,6 +10,7 @@ import PublicPlaylist from './components/PublicPlaylist';
 import Layout from './components/Layout';
 import FolderSync from './components/FolderSync';
 import Team from './components/Team';
+import { AboutPage, NewsletterPage } from './components/rider/InfoPages';
 
 function Spinner() {
   return (
@@ -49,6 +50,8 @@ function App() {
             {/* Public: no login needed */}
             <Route path="/" element={<Homepage />} />
             <Route path="/public/playlist/:id" element={<PublicPlaylist />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/newsletter" element={<NewsletterPage />} />
             <Route path="/home" element={<Navigate to="/" replace />} />
 
             {/* Admin sign in */}
