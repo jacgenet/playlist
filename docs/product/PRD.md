@@ -1,6 +1,6 @@
 # Spin Playlist App: Product Requirements Document
 
-**Status:** Draft v0.4.2 · **Owner:** Jacquie · **Last updated:** 2026-12-31
+**Status:** Draft v0.4.3 · **Owner:** Jacquie · **Last updated:** 2027-01-01
 
 > This is a living document. Items marked **[OPEN]** are questions still to decide; see section 10.
 > Items marked **[BUILT]**, **[PARTIAL]** or **[TODO]** show where the current code stands.
@@ -208,6 +208,7 @@ We'll go through these together; answers move into the sections above.
 5. **M3: Nice to have.** Import history, QR codes, duplicate playlist, analytics.
 
 ## Changelog
+- **v0.4.3 (2027-01-01):** Site structure set: three sections, Playlists (landing page), About Malcolm, Newsletter, with header links to the last two to keep clicks down. The landing page opens on the newest class; older classes are reached from a date strip with a "Jump to" month picker (option C, chosen over a calendar or date-list side rail). Search (typo-tolerant, dates, songs, artists) and new song and artist pages are approved designs, not yet built. About and Newsletter are placeholder pages for now.
 - **v0.4.2 (2026-12-31):** The site is live at https://www.spinningninja.com (DNS at GoDaddy; the bare domain forwards to www because GoDaddy can't point a root domain at Railway). SpinSync installer now defaults to the www address.
 - **v0.4.1 (2026-12-22):** Admin Team page: list admins, add an admin (for Malcolm's login), change your own password (min 10 characters). Playlists are shared by the whole team instead of filtered to their creator (A1, A3).
 - **v0.4 (2026-12-20):** Landing page design chosen: option C's songs-first schedule layout with C2's bold type, in C's colors with soft tints (D1, D5).
