@@ -4,6 +4,7 @@ import axios from 'axios';
 import { QRCodeSVG } from 'qrcode.react';
 import SiteLayout, { classUrl } from './rider/SiteLayout';
 import DateStrip from './rider/DateStrip';
+import { ArtistLinks, songUrl } from './rider/LibraryPages';
 import {
   SERVICES,
   SECTION_LABEL,
@@ -59,9 +60,9 @@ function SongRow({ row, service }) {
           ? <img className="sn-art" src={t.artwork_url} alt="" loading="lazy" />
           : <span className="sn-art" style={{ background: ART[(row.n - 1) % ART.length] }} />}
         <span className="sn-song-text">
-          <span className="sn-title">{row.title}</span>
+          {t.song_slug ? <Link to={songUrl(t.song_slug)} className="sn-title">{row.title}</Link> : <span className="sn-title">{row.title}</span>}
           {row.mix && <span className="sn-mix">{row.mix}</span>}
-          <span className="sn-artist">{t.artist}</span>
+          <ArtistLinks track={t} className="sn-artist" />
         </span>
       </span>
       <span className="sn-at">{at}</span>

@@ -92,8 +92,8 @@ function SiteLayout({ playlists, children }) {
           <Link to="/" className="sn-brand">Spinning Ninja</Link>
           <SearchBox playlists={playlists} />
           <nav className="sn-topnav" aria-label="Site">
-            <NavLink to="/about">About Malcolm</NavLink>
             <NavLink to="/newsletter">Newsletter</NavLink>
+            <NavLink to="/about">About Malcolm</NavLink>
           </nav>
         </header>
 

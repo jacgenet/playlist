@@ -58,6 +58,17 @@ class Track(Base):
     # Relationships
     playlist = relationship("Playlist", back_populates="tracks")
 
+    # Keys for the public song and artist pages (see song_keys.py)
+    @property
+    def song_slug(self):
+        from song_keys import song_slug
+        return song_slug(self.title, self.artist)
+
+    @property
+    def artists(self):
+        from song_keys import artist_slug, split_artists
+        return [{"name": n, "slug": artist_slug(n)} for n in split_artists(self.artist)]
+
 # Add back reference to Admin
 Admin.playlists = relationship("Playlist", back_populates="creator")
 
