@@ -113,9 +113,7 @@ export function SongPage() {
       <main className="sn-lib">
         <Link to="/" className="sn-back">← Back to the latest class</Link>
         <div className="sn-lib-head">
-          {song.artwork_url
-            ? <img className="sn-lib-art" src={song.artwork_url} alt="" />
-            : <span className="sn-lib-art" style={{ background: artFor(song.title) }} />}
+          {song.artwork_url && <img className="sn-lib-art" src={song.artwork_url} alt="" />}
           <div style={{ minWidth: 0 }}>
             <div className="sn-lib-kind">Song</div>
             <h1>{title}</h1>

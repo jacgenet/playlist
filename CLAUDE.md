@@ -29,6 +29,6 @@ Railway deploys `main` automatically. Env vars: `DATABASE_URL`, `SECRET_KEY` (or
 
 - This repo is public. Don't commit real playlist exports, secrets or personal details.
 - Work on a branch and open a PR; Railway deploys whatever lands on `main`.
-- Design: follow the approved "Round 3" look (Bricolage Grotesque, off-white `#F6F5F2`, ink `#16161A`, cobalt tint `rgba(35,64,232,.08)`, pastel class-type tints). Avoid harsh contrast blocks.
+- Design: follow the approved "Swiss grid" look (International style): white page, Inter Tight, a 12-column grid, thin rules instead of boxes, ink `#16161A`, one accent, crimson `#D91E2A`. Calm on first load.
 - Class sections come from play position: 1-2 warm-up, 3-12 ride, 13+ backups.
 - Many tracks exist only on DJ stores or SoundCloud. Only show a service link when there's a real match; only auto-add a link on an exact title + artist match.
