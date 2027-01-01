@@ -68,7 +68,7 @@ app = FastAPI(
 )
 
 # CORS middleware
-cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:3001,https://playlist-production-3535.up.railway.app").split(",")
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:3001,https://playlist-production-3535.up.railway.app,https://www.spinningninja.com,https://spinningninja.com").split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
