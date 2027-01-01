@@ -49,9 +49,15 @@ class TrackCreate(TrackBase):
 class TrackUpdate(TrackBase):
     position: Optional[int] = None
 
+class ArtistRef(BaseModel):
+    name: str
+    slug: str
+
 class TrackResponse(TrackBase):
     id: int
     position: int
+    song_slug: Optional[str] = None
+    artists: List[ArtistRef] = []
     created_at: datetime
     updated_at: Optional[datetime] = None
     
